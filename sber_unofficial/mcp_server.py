@@ -306,7 +306,7 @@ def map_error(exc: BaseException) -> dict:
         return err("invalid_arguments", NA_FIX_ARGS)
     if isinstance(exc, OSError):
         return err("local_io_failed", NA_FIX_SECRET,
-                   details={"errno_name": getattr(exc, "errno", None) and os.strerror(exc.errno)})
+                   details={"errno_name": os.strerror(exc.errno) if exc.errno is not None else None})
     return err("internal_error", NA_ABORT, details={"exception_type": type(exc).__name__})
 
 
@@ -883,6 +883,7 @@ async def _start_cold(reg: Registry, cfg: Config, profile: str) -> dict:
 
 async def _drive_primary_login(reg: Registry, st: SessionState, login: str, password: str,
                                *, captcha_code: str | None = None) -> dict:
+    assert isinstance(st.auth, AsyncPrimaryAuth)
     try:
         try:
             bundle = await st.auth.login(login, password, store_login=True,
@@ -960,6 +961,7 @@ async def _arm_captcha(reg: Registry, st: SessionState, exc: PinCaptchaRequired,
     st.captcha_challenge = exc
     url = exc.audio_url if audio else exc.image_url
     if url:
+        assert st.auth is not None
         try:
             content = await st.auth.fetch_captcha(url)
             session_dir = reg._inbox_root / st.session_id
@@ -1016,6 +1018,7 @@ async def sber_auth_continue(session_id: str | None = None, wait_seconds: int = 
 
 async def _advance(reg: Registry, st: SessionState, lines: list[str]) -> dict:
     state = st.state
+    assert st.auth is not None
     try:
         if state == "awaiting_pin":
             pin = _one(lines, st)
@@ -1039,6 +1042,7 @@ async def _advance(reg: Registry, st: SessionState, lines: list[str]) -> dict:
                             extra={"problem": "pin_mismatch"})
             pin = lines[0]
             lines[0] = lines[1] = ""
+            assert isinstance(st.auth, AsyncPrimaryAuth)
             try:
                 _validate_pin_shape(pin, getattr(getattr(st.auth, "_config", None), "pin_length", 5))
                 bundle = await st.auth.create_pin(pin)
@@ -1068,6 +1072,7 @@ async def _advance_captcha(reg: Registry, st: SessionState, lines: list[str]) ->
         finally:
             captcha = ""
     pin, captcha = (lines + ["", ""])[0], (lines + ["", ""])[1]
+    assert st.auth is not None
     try:
         bundle = await st.auth.login(pin, captcha_code=captcha)
     finally:
@@ -1103,6 +1108,7 @@ async def sber_auth_resend_otp(session_id: str | None = None) -> dict:
     if st.state != "awaiting_otp":
         return err("auth_state_invalid", NA_RESTART, session_id=session_id, state=st.state)
     st.last_activity = _now()
+    assert st.auth is not None
     exc = await st.auth.retry_otp()          # returns PinOtpRequired
     return _arm_from_exc(reg, st, exc)
 
@@ -1353,6 +1359,7 @@ async def sber_transfer_confirm(confirmation_token: str, acknowledged_amount: st
     rec.spent, rec.outcome = True, "in_flight"           # BURN FIRST
     reg.audit("transfer_confirm", {"amount": rec.amount_text,
                                    "destination_id": rec.destination_id}, "in_flight")
+    assert st.client is not None
     try:
         rec.task = asyncio.ensure_future(st.client.transfers.confirm(rec.prepared))
         result = await asyncio.shield(rec.task)
@@ -1791,6 +1798,7 @@ async def _run_login(home: Path, profile: str, deviceprint: str, antifraud: str)
             password = ""
         if bundle is None:                                   # server wants a new PIN
             length = getattr(getattr(auth, "_config", None), "pin_length", 5)
+            pin = ""
             while True:
                 pin = await _password(_t("p_new_pin", n=length))
                 if not (pin.isascii() and pin.isdigit() and len(pin) == length):

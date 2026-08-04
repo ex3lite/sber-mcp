@@ -1010,7 +1010,6 @@ wheels = [
 
 [[package]]
 name = "sber-unofficial-readonly"
-version = "0.6.0"
 source = { editable = "." }
 dependencies = [
     { name = "certifi" },

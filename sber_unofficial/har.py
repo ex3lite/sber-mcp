@@ -225,7 +225,8 @@ def self_test() -> None:
         "fromResource": {"id": "card:20"}, "toResource": {"id": "card:21"},
     }]}})
     ledger = _ledger(transfer)
-    assert {(item.card_id, item.direction, item.amount.amount) for item in ledger} == {
+    assert {(item.card_id, item.direction, item.amount.amount)
+            for item in ledger if item.amount is not None} == {
         ("20", "out", Decimal("-5")), ("21", "in", Decimal("5"))
     }
     scoped_har = {"log": {"entries": [

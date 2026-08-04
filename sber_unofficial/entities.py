@@ -139,6 +139,7 @@ class BankAccount(Account, _ProductMethods):
     """Account snapshot with operations and cards resolved in the same portfolio."""
 
     __slots__ = ("_client", "_portfolio")
+    _portfolio: "BankPortfolio"
 
     def __init__(self, raw: Account, client: _Client, portfolio: BankPortfolio):
         Account.__init__(
@@ -173,6 +174,7 @@ class BankCard(Card, _ProductMethods):
     """Card snapshot with card actions and an optional resolved account."""
 
     __slots__ = ("_client", "_portfolio")
+    _portfolio: "BankPortfolio"
 
     def __init__(self, raw: Card, client: _Client, portfolio: BankPortfolio):
         Card.__init__(
@@ -238,9 +240,9 @@ class BankPortfolio:
             id(account): [] for account in self._accounts
         }
         for card in self._cards:
-            account = card.account
-            if account is not None:
-                cards_by_account[id(account)].append(card)
+            resolved = card.account
+            if resolved is not None:
+                cards_by_account[id(resolved)].append(card)
         self._cards_by_account = {
             account_id: tuple(items)
             for account_id, items in cards_by_account.items()

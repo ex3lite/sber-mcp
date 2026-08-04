@@ -25,12 +25,10 @@ jobs:
         run: uv run pytest -q
 
   types:
-    # Informational: ~59 remaining errors are dynamic-JSON typing debt, not a
-    # layering issue. Flip to blocking in a separate PR once the count is zero.
+    # Blocking: the shipped package (sber_unofficial) type-checks clean.
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - run: uv sync --python 3.11
+      - run: uv sync --extra mcp --python 3.11
       - run: uv run mypy

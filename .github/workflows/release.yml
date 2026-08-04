@@ -1,0 +1,68 @@
+name: Release
+
+# Cut a release by pushing a tag: `git tag v0.6.0 && git push origin v0.6.0`
+# (bump sber_unofficial.__version__ to match first). Or run manually from the
+# Actions tab with a tag input. Builds the wheel + sdist and publishes them to a
+# GitHub Release. One package = SDK core + optional [mcp] server.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version tag to release, e.g. v0.6.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Resolve tag
+        id: tag
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=${{ github.event.inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install
+        run: uv sync --extra mcp
+      - name: Tag must match sber_unofficial.__version__
+        run: |
+          version="v$(uv run python -c 'import sber_unofficial as s; print(s.__version__)')"
+          if [ "$version" != "${{ steps.tag.outputs.tag }}" ]; then
+            echo "::error::Tag ${{ steps.tag.outputs.tag }} != package version $version. Bump sber_unofficial.__version__ first."
+            exit 1
+          fi
+      - name: Test
+        run: uv run --extra mcp pytest -q
+      - name: Build
+        run: uv build
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="$(cat <<'EOF'
+          One package, two ways to use it — download the wheel below.
+
+          **SDK (core, `certifi` + `curl-cffi` only):**
+          ```
+          pip install ./sber_unofficial_readonly-*.whl
+          ```
+
+          **SDK + MCP server (adds `mcp` + `rich` + `questionary`):**
+          ```
+          pip install "./sber_unofficial_readonly-*.whl[mcp]"
+          ```
+
+          Browserless, no-CLI auth pipeline and full docs: see the README.
+          EOF
+          )"
+          gh release create "${{ steps.tag.outputs.tag }}" dist/* \
+            --title "${{ steps.tag.outputs.tag }}" \
+            --notes "$notes"

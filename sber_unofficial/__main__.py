@@ -243,7 +243,9 @@ async def _interactive_pin_login(auth: AsyncPinAuth, args: argparse.Namespace) -
             captcha_number += 1
             captcha_code, audio_captcha = await _prompt_captcha(auth, challenge, args, captcha_number)
         except PinOtpRequired:
-            return await _interactive_otp(auth)
+            bundle = await _interactive_otp(auth)
+            assert bundle is not None   # AsyncPinAuth.confirm_otp always yields a session
+            return bundle
         finally:
             pin = ""
 

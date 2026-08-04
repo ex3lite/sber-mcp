@@ -256,10 +256,9 @@ def parse_products(payload: Mapping[str, Any]) -> tuple[list[Account], list[Card
             else []
         )
         parent = candidates[0] if len(candidates) == 1 else None
-        balance_source = "availableTotalLimit" if parent else "availableLimit"
-        balance = _money(card.get(balance_source))
-        if balance is None:
-            balance_source = None
+        balance_key = "availableTotalLimit" if parent else "availableLimit"
+        balance = _money(card.get(balance_key))
+        balance_source: str | None = balance_key if balance is not None else None
         cards.append(
             Card(
                 id=_id(card.get("id")),
@@ -296,7 +295,8 @@ def parse_operations(payload: Mapping[str, Any], scopes: Iterable[str] = ()) -> 
     result: list[Operation] = []
     for item in raw_operations:
         raw = _mapping(item, "operation")
-        state = raw.get("state") if isinstance(raw.get("state"), Mapping) else {}
+        raw_state = raw.get("state")
+        state = raw_state if isinstance(raw_state, Mapping) else {}
         source = _resource(raw.get("fromResource"))
         destination = _resource(raw.get("toResource"))
         billing = raw.get("billingAmount")
@@ -307,6 +307,11 @@ def parse_operations(payload: Mapping[str, Any], scopes: Iterable[str] = ()) -> 
             if resource_billing
             else None
         )
+        ba_res_id = None
+        ba_res_name = None
+        if resource_billing and isinstance(billing, Mapping):
+            ba_res_id = _id(billing.get("id")) or None
+            ba_res_name = _text(billing.get("name")) or None
         result.append(
             Operation(
                 id=_id(raw.get("uohId")),
@@ -332,12 +337,8 @@ def parse_operations(payload: Mapping[str, Any], scopes: Iterable[str] = ()) -> 
                 is_financial=raw.get("isFinancial") if isinstance(raw.get("isFinancial"), bool) else None,
                 is_hidden=bool(raw.get("isHidden", False)),
                 balance_after=balance_after,
-                balance_after_resource_id=(
-                    _id(billing.get("id")) or None if resource_billing else None
-                ),
-                balance_after_resource_name=(
-                    _text(billing.get("name")) or None if resource_billing else None
-                ),
+                balance_after_resource_id=ba_res_id,
+                balance_after_resource_name=ba_res_name,
             )
         )
     return result

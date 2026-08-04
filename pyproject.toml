@@ -1,6 +1,7 @@
 [project]
 name = "sber-unofficial-readonly"
-version = "0.6.0"
+# Single source of truth: sber_unofficial.__version__ (read statically at build).
+dynamic = ["version"]
 description = "Unofficial async SDK for observed SberBank Online web endpoints"
 readme = "README.md"
 license = "MIT"
@@ -30,6 +31,9 @@ build-backend = "setuptools.build_meta"
 # backward-compat shims and are deliberately not distributed in the wheel.
 packages = ["sber_unofficial"]
 
+[tool.setuptools.dynamic]
+version = { attr = "sber_unofficial.__version__" }
+
 [tool.setuptools.package-data]
 sber_unofficial = ["py.typed"]
 
@@ -47,8 +51,8 @@ select = ["E", "F", "W", "B"]
 ignore = ["E501"]
 
 [tool.mypy]
-# Not yet a blocking gate: ~59 remaining errors are dynamic-JSON typing debt in
-# the parser/response paths, not a layering issue. Flip to blocking once at zero.
+# The shipped package is type-checked and clean (CI gates on it). The repo-local
+# sber_client.py / outputs/ shims are deprecated, not shipped, and out of scope.
 python_version = "3.11"
-files = ["sber_unofficial", "sber_client.py"]
+files = ["sber_unofficial"]
 ignore_missing_imports = true

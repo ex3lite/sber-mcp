@@ -17,7 +17,7 @@ from email.utils import parsedate_to_datetime
 from http.cookiejar import Cookie, CookieJar
 from http.cookies import SimpleCookie
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Mapping, cast
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
@@ -161,7 +161,8 @@ def _cookie(
         discard=expires is None,
         comment=None,
         comment_url=None,
-        rest={"HttpOnly": True} if http_only else {},
+        # value kept as bool on purpose: _cookie_http_only reads it back as a bool.
+        rest=cast(Any, {"HttpOnly": True}) if http_only else {},
         rfc2109=False,
     )
 

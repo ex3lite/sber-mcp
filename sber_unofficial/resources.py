@@ -290,6 +290,7 @@ class TransfersAPI:
         if not amount.is_finite() or amount <= 0:
             raise ValueError("amount должен быть конечным положительным Decimal")
         sign, digits, exponent = amount.as_tuple()
+        assert isinstance(exponent, int)   # finite (checked above): a real exponent, not 'n'/'N'/'F'
         if len(digits) > 18 or amount.adjusted() >= 15:
             raise ValueError("amount: максимум 15 цифр до запятой и 2 после")
         effective_exponent = exponent

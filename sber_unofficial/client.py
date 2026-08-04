@@ -215,7 +215,9 @@ class AsyncSberClient:
         """Return client-bound cards and accounts from one consistent snapshot."""
         return BankPortfolio(
             await self.products.get(force_update=force_update),
-            self,
+            # concrete resource APIs structurally satisfy entities._Client; mypy's
+            # protocol-attribute invariance is over-strict on the exact class match.
+            self,  # type: ignore[arg-type]
         )
 
     async def _ensure_warm_up(self, *, force: bool = False) -> None:
@@ -479,8 +481,8 @@ def _decode_response(response: ResponseLike, path: str) -> Mapping[str, Any]:
         raise AuthenticationExpired("вместо API-ответа получена страница входа")
     try:
         data = response.json()
-    except Exception as error:
-        raise ApiError("Сбер вернул некорректный JSON") from error
+    except Exception as exc:
+        raise ApiError("Сбер вернул некорректный JSON") from exc
     if not isinstance(data, Mapping):
         raise ApiError("ожидался JSON object")
     success = data.get("success")

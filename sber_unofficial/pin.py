@@ -13,7 +13,7 @@ from dataclasses import dataclass, replace
 from hashlib import sha1, sha512
 from hmac import compare_digest
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Mapping, Self
 from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 
 from ._http import _api_base_from_main_html, _online_url, _ufs_host_from_app_shell
@@ -189,7 +189,7 @@ class AsyncPinAuth:
             is_pwa=is_pwa,
         )
 
-    async def __aenter__(self) -> "AsyncPinAuth":
+    async def __aenter__(self) -> Self:
         return self
 
     async def __aexit__(self, *_: Any) -> None:
@@ -478,12 +478,13 @@ class AsyncPinAuth:
                         code="redirect_failed",
                         status_code=response.status_code,
                     )
-            web_base = _ufs_host_from_app_shell(response.text) if response is not None else None
-            if web_base is None:
+            resolved_host = _ufs_host_from_app_shell(response.text) if response is not None else None
+            if resolved_host is None:
                 raise PinAuthError(
                     "После redirect /app/main не выдал UFS host",
                     code="missing_ufs_host",
                 )
+            web_base = resolved_host
 
             main_url = f"{web_base}/main"
             main_response = await self._transport.get(
@@ -583,7 +584,7 @@ class AsyncPrimaryAuth(AsyncPinAuth):
         )
         return cls(bundle, transport=transport, is_pwa=is_pwa)
 
-    async def login(
+    async def login(  # type: ignore[override]  # cold-login flow deliberately reuses the PIN base
         self,
         login: str,
         password: str,
@@ -671,9 +672,9 @@ class AsyncPrimaryAuth(AsyncPinAuth):
                 return await self._consume_primary_response(config, proof)
             finally:
                 password = ""
-                srp = None
+                del srp
 
-    async def confirm_otp(self, code: str) -> SessionBundle | None:
+    async def confirm_otp(self, code: str) -> SessionBundle | None:  # type: ignore[override]
         async with self._lock:
             self._ensure_open()
             config, token, srp = self._require_primary_otp()

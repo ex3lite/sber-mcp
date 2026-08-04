@@ -46,3 +46,22 @@ uv run ruff check .            # must be clean
 
 Short imperative subject (`Add …`, `Fix …`, `Document …`). No AI-tooling trailers.
 By contributing you agree your work is licensed under the repo's [MIT License](LICENSE).
+
+## Releases
+
+Versioning is single-sourced from `sber_unofficial.__version__`. To cut a release:
+
+```bash
+# 1. bump the version
+#    edit sber_unofficial/__init__.py -> __version__ = "0.7.0"
+git commit -am "Release v0.7.0"
+# 2. tag and push — GitHub Actions does the rest
+git tag v0.7.0
+git push origin main v0.7.0
+```
+
+The `Release` workflow verifies the tag matches `__version__`, runs the tests,
+builds the wheel + sdist, and attaches them to a GitHub Release. One artifact
+serves both audiences: `pip install <wheel>` for the SDK, `pip install
+"<wheel>[mcp]"` for the MCP server. You can also trigger it manually from the
+Actions tab with a tag input.

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from http.cookiejar import CookieJar
-from typing import Any, Mapping, Protocol
+from typing import Any, Mapping, Protocol, cast
 
 import certifi
 from curl_cffi import CurlOpt
@@ -74,10 +74,11 @@ class CurlAsyncTransport:
             raise ValueError("retry должен быть 0: mutation POST нельзя повторять")
         seed = bundle.to_seed(require_ready=require_ready)
         ca_bundle = certifi.where()
-        self._session = AsyncSession(
+        self._session: "AsyncSession[Any]" = AsyncSession(
             cookies=seed.cookies,
             headers=_browser_headers(seed),
-            impersonate=_impersonation_profile(seed.observed_headers),
+            # curl_cffi types impersonate as a fixed Literal; the profile is computed.
+            impersonate=cast(Any, _impersonation_profile(seed.observed_headers)),
             default_headers="user-agent" not in seed.observed_headers,
             http_version="v2",
             timeout=(5, 25),
@@ -87,7 +88,8 @@ class CurlAsyncTransport:
             # must not be configurable because the observed APIs have no
             # idempotency key or recovery endpoint.
             retry=retry,
-            verify=ca_bundle,
+            # curl_cffi accepts a CA-bundle path at runtime; its stub types verify as bool.
+            verify=cast(Any, ca_bundle),
             max_clients=max_clients,
             # curl_cffi 0.15 stores trust_env but does not consult it. An empty
             # CURLOPT_PROXY explicitly prevents libcurl reading *_PROXY itself.
