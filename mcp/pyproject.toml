@@ -1,0 +1,27 @@
+[project]
+name = "sber-unofficial-mcp"
+# Single source of truth: sber_unofficial_mcp.__version__ (read statically at build).
+dynamic = ["version"]
+description = "MCP server exposing the unofficial SberBank Online SDK to AI agents"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "sber-unofficial-sdk",
+    "mcp>=1.2",
+    "rich>=13",
+    "questionary>=2",
+]
+
+[project.scripts]
+sber-unofficial-mcp = "sber_unofficial_mcp.server:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["sber_unofficial_mcp"]
+
+[tool.setuptools.dynamic]
+version = { attr = "sber_unofficial_mcp.__version__" }

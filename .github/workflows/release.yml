@@ -1,10 +1,10 @@
 name: Release
 
 # Cut a release by pushing a tag: `git tag v0.6.0 && git push origin v0.6.0`
-# (bump sber_unofficial.__version__ to match first). Or run manually from the
-# Actions tab with a tag input. Builds the wheel + sdist, attaches them to a
-# GitHub Release, and publishes to PyPI via OIDC Trusted Publishing (no token).
-# One package = SDK core + optional [mcp] server.
+# (bump both __version__ to match first — they move in lockstep). Or run manually
+# from the Actions tab with a tag input. Builds BOTH distributions — sber-unofficial-sdk
+# (core) and sber-unofficial-mcp (server) — attaches them to a GitHub Release, and
+# publishes both to PyPI via OIDC Trusted Publishing (no token).
 on:
   push:
     tags: ["v*"]
@@ -33,34 +33,34 @@ jobs:
             echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
           fi
       - name: Install
-        run: uv sync --extra mcp
-      - name: Tag must match sber_unofficial.__version__
+        run: uv sync --all-packages
+      - name: Tag must match both package versions
         run: |
-          version="v$(uv run python -c 'import sber_unofficial as s; print(s.__version__)')"
-          if [ "$version" != "${{ steps.tag.outputs.tag }}" ]; then
-            echo "::error::Tag ${{ steps.tag.outputs.tag }} != package version $version. Bump sber_unofficial.__version__ first."
-            exit 1
-          fi
+          sdk="v$(uv run python -c 'import sber_unofficial as s; print(s.__version__)')"
+          mcp="v$(uv run python -c 'import sber_unofficial_mcp as s; print(s.__version__)')"
+          for v in "$sdk" "$mcp"; do
+            if [ "$v" != "${{ steps.tag.outputs.tag }}" ]; then
+              echo "::error::Tag ${{ steps.tag.outputs.tag }} != versions (sdk=$sdk mcp=$mcp). Bump __version__ in both packages."
+              exit 1
+            fi
+          done
       - name: Test
-        run: uv run --extra mcp pytest -q
-      - name: Build
-        run: uv build
+        run: uv run pytest -q
+      - name: Build both distributions
+        run: uv build --all-packages --out-dir dist
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           notes="$(cat <<'EOF'
-          One package, two ways to use it.
+          Two packages on PyPI:
 
-          **From PyPI:**
           ```
-          pip install sber-unofficial-sdk            # SDK core
-          pip install "sber-unofficial-sdk[mcp]"     # + MCP server
+          pip install sber-unofficial-mcp     # MCP server (pulls in the SDK)
+          pip install sber-unofficial-sdk     # just the async SDK
           ```
 
-          Or grab the wheel below and `pip install ./sber_unofficial_sdk-*.whl` (add `[mcp]` for the server).
-
-          Browserless, no-CLI auth pipeline and full docs: see the README.
+          Wheels + sdists for both are attached below. Full docs: see the README.
           EOF
           )"
           # Idempotent: create the release, or just (re)upload assets if it exists.

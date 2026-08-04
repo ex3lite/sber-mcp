@@ -16,7 +16,7 @@ from rich.text import Text
 from rich import box
 from rich.terminal_theme import DIMMED_MONOKAI
 
-import sber_unofficial.mcp_server as m
+import sber_unofficial_mcp.server as m
 
 OUT = Path(__file__).resolve().parents[1] / "docs" / "mcp" / "img"
 GREEN = m.SBER_GREEN

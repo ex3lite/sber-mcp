@@ -6,7 +6,7 @@
 
 A Python SDK that talks to SberBank Online over direct HTTP requests — no Chrome,
 WebDriver, CDP, or HAR. It installs with just `certifi` + `curl-cffi` (the MCP
-server's dependencies are a separate `[mcp]` extra). Capabilities:
+server is a separate package, `sber-unofficial-mcp`). Capabilities:
 
 - cards, accounts, and current available balances;
 - operation history across all products or a single `card:<id>` / `ct-account:<id>` / `account:<id>`;
@@ -25,8 +25,8 @@ pip install sber-unofficial-sdk         # pure SDK
 # from source: git clone https://github.com/ex3lite/sber-mcp && cd sber-mcp && uv sync
 ```
 
-This gives the `sber_unofficial` module and two console scripts: `sber-unofficial`
-(the SDK CLI, below) and `sber-unofficial-mcp` (the MCP server — needs `.[mcp]`).
+This gives the `sber_unofficial` module and the `sber-unofficial` console script
+(the SDK CLI, below). The MCP server is a separate package: `pip install sber-unofficial-mcp`.
 
 ## Quickstart
 

@@ -7,7 +7,7 @@ supplied by the human through a "secret inbox" file the server creates empty; th
 agent calls a continue-tool with no secret argument, and the server reads, unlinks
 and wipes the value. Every tool returns one envelope; no tool raises to MCP.
 
-Run: ``sber-unofficial-mcp`` (installs with ``pip install 'sber-unofficial[mcp]'``).
+Run: ``sber-unofficial-mcp`` (installs with ``pip install sber-unofficial-mcp``).
 """
 
 from __future__ import annotations
@@ -28,9 +28,9 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Awaitable, Callable
 
-from .client import AsyncSberClient
-from .deviceprint import generate_antifraud_deviceprint, generate_deviceprint
-from .errors import (
+from sber_unofficial.client import AsyncSberClient
+from sber_unofficial.deviceprint import generate_antifraud_deviceprint, generate_deviceprint
+from sber_unofficial.errors import (
     ApiError,
     ApiRejected,
     AuthenticationExpired,
@@ -43,9 +43,9 @@ from .errors import (
     SberError,
     TransportError,
 )
-from .models import ParseError, _text
-from .pin import AsyncPinAuth, AsyncPrimaryAuth
-from .session import (
+from sber_unofficial.models import ParseError, _text
+from sber_unofficial.pin import AsyncPinAuth, AsyncPrimaryAuth
+from sber_unofficial.session import (
     SberCredentials,
     SessionBundle,
     _read_session_file,
@@ -1900,7 +1900,7 @@ def main() -> None:
     try:
         server = _build_server()
     except ImportError as error:
-        raise SystemExit("MCP support is not installed. Run: pip install 'sber-unofficial[mcp]'") from error
+        raise SystemExit("MCP support is not installed. Run: pip install sber-unofficial-mcp") from error
     if sys.stdin.isatty():
         _server_tty_notice()      # to stderr — stdout is the JSON-RPC channel
     server.run("stdio")

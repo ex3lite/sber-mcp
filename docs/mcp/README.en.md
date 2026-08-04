@@ -48,7 +48,7 @@ directly — **do not put the credentials file in the agent's `$HOME`.**
 
 **1. Install.**
 ```bash
-pip install 'sber-unofficial[mcp]'
+pip install sber-unofficial-mcp
 ```
 
 **2. Log in once, with one command.** It interactively (hidden input) asks for

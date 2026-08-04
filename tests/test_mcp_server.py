@@ -10,7 +10,7 @@ from decimal import Decimal
 
 import pytest
 
-import sber_unofficial.mcp_server as srv
+import sber_unofficial_mcp.server as srv
 from sber_unofficial.errors import (
     ApiRejected,
     MutationUncertain,

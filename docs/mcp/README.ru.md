@@ -49,7 +49,7 @@ MCP-сервер (`sber-unofficial-mcp`) даёт агенту доступ к �
 
 **1. Установка.**
 ```bash
-pip install 'sber-unofficial[mcp]'
+pip install sber-unofficial-mcp
 ```
 
 **2. Один раз войдите одной командой.** Она интерактивно (скрытым вводом) спросит

@@ -2,8 +2,8 @@
 """Standalone SDK quickstart — read products and operations, no MCP, no agent.
 
 Prerequisites: a saved profile. Create one fully in code (no CLI) with
-examples/first_login.py. (Optional shortcuts also exist: `sber-unofficial enroll`
-or, with the [mcp] extra, `sber-unofficial-mcp login`.)
+examples/first_login.py. (Optional shortcuts also exist: `sber-unofficial enroll`,
+or `sber-unofficial-mcp login` from the sber-unofficial-mcp package.)
 
 Then run:  python examples/quickstart.py ~/sber/profile.json
 """

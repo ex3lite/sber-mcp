@@ -41,7 +41,7 @@ MCP 服务器（`sber-unofficial-mcp`）让智能体访问非官方的 SberBank 
 
 **1. 安装。**
 ```bash
-pip install 'sber-unofficial[mcp]'
+pip install sber-unofficial-mcp
 ```
 
 **2. 用一条命令登录一次。** 它会交互式（隐藏输入）询问登录名、密码、短信验证码和新 PIN，

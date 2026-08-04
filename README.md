@@ -59,7 +59,7 @@ HTTP-запросами, без Chrome, WebDriver и HAR:
 
 **1. Установка** (команда `sber-unofficial-mcp`):
 ```bash
-uv tool install "sber-unofficial-sdk[mcp]"     # или: pipx install "sber-unofficial-sdk[mcp]"
+uv tool install sber-unofficial-mcp     # или: pipx install sber-unofficial-mcp
 ```
 
 **2. Вход одной командой.** Интерактивно (скрытым вводом) спросит логин, пароль,

@@ -7,6 +7,12 @@ resolution-markers = [
     "python_full_version < '3.14'",
 ]
 
+[manifest]
+members = [
+    "sber-unofficial-mcp",
+    "sber-unofficial-sdk",
+]
+
 [[package]]
 name = "annotated-types"
 version = "0.8.0"
@@ -1009,19 +1015,30 @@ wheels = [
 ]
 
 [[package]]
+name = "sber-unofficial-mcp"
+source = { editable = "mcp" }
+dependencies = [
+    { name = "mcp" },
+    { name = "questionary" },
+    { name = "rich" },
+    { name = "sber-unofficial-sdk" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "mcp", specifier = ">=1.2" },
+    { name = "questionary", specifier = ">=2" },
+    { name = "rich", specifier = ">=13" },
+    { name = "sber-unofficial-sdk", editable = "." },
+]
+
+[[package]]
 name = "sber-unofficial-sdk"
 source = { editable = "." }
 dependencies = [
     { name = "certifi" },
     { name = "curl-cffi" },
     { name = "tzdata" },
-]
-
-[package.optional-dependencies]
-mcp = [
-    { name = "mcp" },
-    { name = "questionary" },
-    { name = "rich" },
 ]
 
 [package.dev-dependencies]
@@ -1035,12 +1052,8 @@ dev = [
 requires-dist = [
     { name = "certifi", specifier = ">=2025.1.31" },
     { name = "curl-cffi", specifier = ">=0.15.0,<0.16" },
-    { name = "mcp", marker = "extra == 'mcp'", specifier = ">=1.2" },
-    { name = "questionary", marker = "extra == 'mcp'", specifier = ">=2" },
-    { name = "rich", marker = "extra == 'mcp'", specifier = ">=13" },
     { name = "tzdata" },
 ]
-provides-extras = ["mcp"]
 
 [package.metadata.requires-dev]
 dev = [

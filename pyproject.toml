@@ -12,15 +12,11 @@ requires-python = ">=3.11"
 # package fails to import.
 dependencies = ["certifi>=2025.1.31", "curl-cffi>=0.15.0,<0.16", "tzdata"]
 
-[project.optional-dependencies]
-# The MCP server + a polished interactive CLI. Kept optional so the core SDK
-# stays at certifi + curl-cffi. rich/questionary drive the login UI and degrade
-# gracefully (plain prompts) when absent or not attached to a TTY.
-mcp = ["mcp>=1.2", "rich>=13", "questionary>=2"]
+# The MCP server is a SEPARATE distribution — `sber-unofficial-mcp` (see ./mcp) —
+# so the core SDK stays at certifi + curl-cffi with no mcp/rich/questionary.
 
 [project.scripts]
 sber-unofficial = "sber_unofficial.__main__:main"
-sber-unofficial-mcp = "sber_unofficial.mcp_server:main"
 
 [build-system]
 requires = ["setuptools>=77"]
@@ -37,6 +33,14 @@ version = { attr = "sber_unofficial.__version__" }
 [tool.setuptools.package-data]
 sber_unofficial = ["py.typed"]
 
+[tool.uv.workspace]
+# The MCP server lives in ./mcp as its own distribution; `uv sync` installs both.
+members = ["mcp"]
+
+[tool.uv.sources]
+# The mcp member depends on this package by name; resolve it locally in the workspace.
+sber-unofficial-sdk = { workspace = true }
+
 [dependency-groups]
 dev = ["pytest>=8,<10", "ruff>=0.6", "mypy>=1.11"]
 
@@ -51,8 +55,10 @@ select = ["E", "F", "W", "B"]
 ignore = ["E501"]
 
 [tool.mypy]
-# The shipped package is type-checked and clean (CI gates on it). The repo-local
+# Both shipped packages are type-checked and clean (CI gates on it). The repo-local
 # sber_client.py / outputs/ shims are deprecated, not shipped, and out of scope.
 python_version = "3.11"
-files = ["sber_unofficial"]
+files = ["sber_unofficial", "mcp/sber_unofficial_mcp"]
+mypy_path = "mcp"
+explicit_package_bases = true
 ignore_missing_imports = true

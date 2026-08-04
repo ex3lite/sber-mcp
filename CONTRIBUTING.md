@@ -16,8 +16,12 @@ careless. If something leaks, see SECURITY.md.
 ```bash
 git clone https://github.com/ex3lite/sber-mcp
 cd sber-mcp
-uv sync --extra mcp            # or: pip install -e ".[mcp]" plus the dev group
+uv sync --all-packages        # SDK + the MCP server (./mcp) + dev tools
 ```
+
+This is a uv workspace: the core SDK is at the root (`sber-unofficial-sdk`,
+package `sber_unofficial`) and the MCP server is under `./mcp`
+(`sber-unofficial-mcp`, package `sber_unofficial_mcp`) and depends on the SDK.
 
 ## Before you open a PR
 
@@ -49,19 +53,20 @@ By contributing you agree your work is licensed under the repo's [MIT License](L
 
 ## Releases
 
-Versioning is single-sourced from `sber_unofficial.__version__`. To cut a release:
+Both packages version in lockstep. To cut a release, bump **both** `__version__`
+to the same value, then tag:
 
 ```bash
-# 1. bump the version
-#    edit sber_unofficial/__init__.py -> __version__ = "0.7.0"
+# 1. bump both to the same version:
+#    sber_unofficial/__init__.py           -> __version__ = "0.7.0"
+#    mcp/sber_unofficial_mcp/__init__.py   -> __version__ = "0.7.0"
 git commit -am "Release v0.7.0"
 # 2. tag and push — GitHub Actions does the rest
 git tag v0.7.0
 git push origin main v0.7.0
 ```
 
-The `Release` workflow verifies the tag matches `__version__`, runs the tests,
-builds the wheel + sdist, and attaches them to a GitHub Release. One artifact
-serves both audiences: `pip install <wheel>` for the SDK, `pip install
-"<wheel>[mcp]"` for the MCP server. You can also trigger it manually from the
-Actions tab with a tag input.
+The `Release` workflow verifies the tag matches both versions, runs the tests,
+builds **both** distributions (`sber-unofficial-sdk` + `sber-unofficial-mcp`),
+attaches them to a GitHub Release, and publishes both to PyPI via OIDC Trusted
+Publishing. You can also trigger it manually from the Actions tab with a tag input.

@@ -25,7 +25,7 @@ Mutation POST никогда автоматически не повторяет�
 > учётными данными. Никаких гарантий и никакой ответственности —
 > [DISCLAIMER.md](../DISCLAIMER.md) · [LICENSE](../LICENSE).
 
-**MCP-сервер** (extra `.[mcp]`) даёт агенту авторизацию, чтение и переводы,
+**MCP-сервер** (отдельный пакет `sber-unofficial-mcp`) даёт агенту авторизацию, чтение и переводы,
 причём секреты никогда не проходят через агента. Документация на трёх языках:
 [RU](mcp/README.ru.md) · [EN](mcp/README.en.md) · [中文](mcp/README.zh.md).
 
@@ -60,8 +60,8 @@ pip install sber-unofficial-sdk         # чистый SDK
 # из исходников: git clone https://github.com/ex3lite/sber-mcp && cd sber-mcp && uv sync
 ```
 
-Пакет даёт модуль `sber_unofficial` и два console-script'а: `sber-unofficial`
-(SDK CLI, ниже) и `sber-unofficial-mcp` (MCP-сервер, нужен extra `.[mcp]`).
+Пакет даёт модуль `sber_unofficial` и console-script `sber-unofficial` (SDK CLI,
+ниже). MCP-сервер — отдельный пакет: `pip install sber-unofficial-mcp`.
 
 ## Быстрый старт
 
