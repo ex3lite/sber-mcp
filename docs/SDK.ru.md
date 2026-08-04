@@ -1,11 +1,11 @@
 # Неофициальный async SDK СберБанк Онлайн
 
-> Это справочник по SDK. Обзор проекта, MCP-сервер и подключение агентов —
-> в [главном README](../README.md). Документация MCP: [RU](mcp/README.ru.md) ·
-> [EN](mcp/README.en.md) · [中文](mcp/README.zh.md).
+> Языки SDK-дока: **RU** · [EN](SDK.en.md). Обзор проекта, MCP-сервер и
+> подключение агентов — в [главном README](../README.md). Документация MCP:
+> [RU](mcp/README.ru.md) · [EN](mcp/README.en.md) · [中文](mcp/README.zh.md).
 
-Python SDK работает прямыми HTTP-запросами без Chrome, WebDriver и CDP. Он
-поддерживает только явно восстановленные по HAR контракты:
+Python SDK работает прямыми HTTP-запросами, без Chrome, WebDriver, CDP и без HAR.
+Ставится с одним `certifi`+`curl-cffi` (зависимости MCP не требуются). Возможности:
 
 - карты, счета и текущие доступные балансы;
 - историю операций по всем продуктам или конкретному `card:<id>`,
@@ -25,7 +25,7 @@ Mutation POST никогда автоматически не повторяет�
 > учётными данными. Никаких гарантий и никакой ответственности —
 > [DISCLAIMER.md](../DISCLAIMER.md) · [LICENSE](../LICENSE).
 
-**MCP-сервер** (`sber-unofficial[mcp]`) даёт агенту авторизацию, чтение и переводы,
+**MCP-сервер** (extra `.[mcp]`) даёт агенту авторизацию, чтение и переводы,
 причём секреты никогда не проходят через агента. Документация на трёх языках:
 [RU](mcp/README.ru.md) · [EN](mcp/README.en.md) · [中文](mcp/README.zh.md).
 
@@ -53,11 +53,46 @@ Live leave-one-out тест read-only web API подтвердил минима�
 
 ## Установка
 
+SDK ставится без зависимостей MCP (`certifi`+`curl-cffi`+`tzdata`):
+
 ```bash
-uv sync
+git clone https://github.com/ex3lite/sber-mcp && cd sber-mcp
+pip install .            # чистый SDK; или `uv sync` для dev-окружения
 ```
 
-Пакет экспортирует модуль `sber_unofficial` и CLI `sber-unofficial`.
+Пакет даёт модуль `sber_unofficial` и два console-script'а: `sber-unofficial`
+(SDK CLI, ниже) и `sber-unofficial-mcp` (MCP-сервер, нужен extra `.[mcp]`).
+
+## Быстрый старт
+
+Профиль создаётся один раз (`sber-unofficial enroll` ниже, либо
+`sber-unofficial-mcp login`). Дальше — чтение прямо в коде:
+
+```python
+import asyncio
+from pathlib import Path
+from sber_unofficial import AsyncSberClient
+
+async def main():
+    async with await AsyncSberClient.from_pin_profile(
+        Path("~/sber/profile.json").expanduser(), pin="12345",
+    ) as sber:
+        portfolio = await sber.portfolio()          # один запрос: карты + счета
+        for card in portfolio.cards:
+            print(card.name, card.last4, card.balance)     # balance: Money | None
+        for op in await sber.operations.list(limit=20):
+            print(op.date, op.amount, op.description)
+
+asyncio.run(main())
+```
+
+Запускаемый вариант — [examples/quickstart.py](../examples/quickstart.py). Тот же
+результат из терминала, без агента:
+
+```bash
+sber-unofficial balances   ~/sber/profile.json --output ~/sber/balances.json
+sber-unofficial operations ~/sber/profile.json --output ~/sber/ops.json --resource card:12345
+```
 
 ## Авторизация без HAR
 
@@ -88,10 +123,12 @@ HAR не нужен. Отдельно стоит `deviceprint` (строка `wi
 
 ```python
 import os
+from pathlib import Path
 from sber_unofficial import AsyncSberClient, SberCredentials
 
-# (в) по сохранённому профилю
-client = AsyncSberClient.from_session_file("/path/to/sber.session.json")
+# (в) по сохранённому профилю (клиент — контекст-менеджер, закрывает транспорт)
+async with AsyncSberClient.from_session_file(Path("~/sber/profile.json").expanduser()) as sber:
+    products = await sber.products.get()
 
 # (г) только по двум cookie-значениям — api_base клиент найдёт сам через bootstrap
 credentials = SberCredentials(
@@ -293,8 +330,8 @@ Redirect/`401`/`403` во время discovery считаются истёкше
 даже если auth headers были санитизированы.
 
 ```bash
-chmod 600 /Users/ex3lite/Desktop/online.sberbank.ru_2.har \
-  /Users/ex3lite/Desktop/cookies_sber.txt
+chmod 600 ~/sber/capture.har \
+  ~/sber/cookies.txt
 ```
 
 Затем соберите версионированный bundle. Команда полностью офлайн и не отправляет
@@ -302,9 +339,9 @@ chmod 600 /Users/ex3lite/Desktop/online.sberbank.ru_2.har \
 
 ```bash
 uv run sber-unofficial import-session \
-  /Users/ex3lite/Desktop/online.sberbank.ru_2.har \
-  --cookies /Users/ex3lite/Desktop/cookies_sber.txt \
-  --output /Users/ex3lite/Desktop/sber.session.json
+  ~/sber/capture.har \
+  --cookies ~/sber/cookies.txt \
+  --output ~/sber/profile.json
 ```
 
 После этого SDK может загрузить `sber.session.json` или извлечь из него только
@@ -315,7 +352,7 @@ uv run sber-unofficial import-session \
 Проверить metadata без вывода значений:
 
 ```bash
-uv run sber-unofficial inspect-session /Users/ex3lite/Desktop/sber.session.json
+uv run sber-unofficial inspect-session ~/sber/profile.json
 ```
 
 ## Async SDK
@@ -329,7 +366,7 @@ from sber_unofficial import AsyncSberClient, SessionBundle
 
 
 async def main() -> None:
-    session_path = Path("/Users/ex3lite/Desktop/sber.session.json")
+    session_path = Path("~/sber/profile.json")
     bundle = SessionBundle.load(session_path)
 
     async with AsyncSberClient(bundle) as sber:
@@ -616,8 +653,8 @@ uv build
 ```
 
 Все тесты используют fake transport и локальные файлы. Они не обращаются к
-Сберу. Сохранённые JS можно извлечь офлайн через `tools/extract_har_js.py`;
-доказательный отчёт лежит в `work/auth_token_deep_report.md`.
+Сберу. Сохранённые JS можно извлечь офлайн через `tools/extract_har_js.py`.
+Детали и доказательства по авторизации — [AUTHENTICATION.md](../AUTHENTICATION.md).
 
 ## Ограничения
 

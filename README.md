@@ -32,10 +32,16 @@
 
 ## Что это
 
-Дайте своему агенту (Claude, Codex, Cursor) доступ к СберБанк Онлайн. Сервер
-поднимает сохранённую сессию, отдаёт продукты и операции и проводит переводы между
-своими продуктами через явное подтверждение человеком. Под капотом — async SDK,
-работающий прямыми HTTP-запросами, без Chrome, WebDriver и HAR.
+Один пакет — **два равноправных способа** использования; оба работают прямыми
+HTTP-запросами, без Chrome, WebDriver и HAR:
+
+- **MCP-сервер** — дайте агенту (Claude, Codex, Cursor) доступ к СберБанк Онлайн:
+  чтение продуктов и операций, переводы между своими продуктами с явным
+  подтверждением человеком. Быстрый старт и подключение — ниже.
+- **Async SDK / CLI** — те же возможности прямо в вашем Python-коде или из
+  терминала, **без агента и без MCP** (ставится только с `certifi`+`curl-cffi`).
+  См. [«Использовать как SDK»](#использовать-как-sdk-или-cli-без-агента) и
+  справочник [docs/SDK.ru.md](docs/SDK.ru.md) · [SDK (EN)](docs/SDK.en.md).
 
 - **Прямо client ↔ Сбербанк.** Никаких сторонних сервисов, прокси или облаков в
   цепочке — трафик идёт с вашей машины напрямую на сервера Сбербанка. Данные не
@@ -125,12 +131,51 @@ command = "sber-unofficial-mcp"
 `sber_transfer_resolve_uncertain`. Полный справочник, конверт результата и
 `next_action`, runbook для агента — в [документации MCP](docs/mcp/README.ru.md).
 
-## Под капотом: async SDK
+## Использовать как SDK или CLI (без агента)
 
-MCP-сервер — тонкая обёртка над `sber_unofficial` — async SDK прямых HTTP-запросов
+MCP-сервер — тонкая обёртка над `sber_unofficial`, самостоятельным async SDK
 (SRP-логин, RSA-OAEP шифрование PIN, двухфазный перевод, PIN-релогин без браузера).
-Его можно использовать и без MCP. Справочник SDK: [docs/SDK.ru.md](docs/SDK.ru.md);
-детали авторизации и доказательства — [AUTHENTICATION.md](AUTHENTICATION.md).
+SDK **не тянет** зависимости MCP — ставится с одним `certifi`+`curl-cffi`:
+
+```bash
+git clone https://github.com/ex3lite/sber-mcp && cd sber-mcp
+pip install .            # чистый SDK (без mcp/rich/questionary)
+```
+
+**В коде** — вход один раз создаёт профиль, дальше работаете напрямую:
+
+```python
+import asyncio
+from pathlib import Path
+from sber_unofficial import AsyncSberClient
+
+async def main():
+    # Профиль создаётся командой `sber-unofficial enroll` или `sber-unofficial-mcp login`.
+    # from_pin_profile поднимает сессию и обновляет её по PIN, только если она истекла.
+    async with await AsyncSberClient.from_pin_profile(
+        Path("~/sber/profile.json").expanduser(), pin="12345",
+    ) as sber:
+        portfolio = await sber.portfolio()
+        for card in portfolio.cards:
+            print(card.name, card.last4, card.balance)          # Money(amount, currency)
+        for op in await sber.operations.list(limit=20):
+            print(op.date, op.amount, op.description)
+
+asyncio.run(main())
+```
+
+**Из терминала** — у SDK свой CLI (`sber-unofficial`), без агента:
+
+```bash
+sber-unofficial enroll --output ~/sber/profile.json --deviceprint-file ~/sber/deviceprint.txt
+sber-unofficial balances   ~/sber/profile.json --output ~/sber/balances.json
+sber-unofficial operations ~/sber/profile.json --output ~/sber/ops.json
+```
+
+Полный справочник (все конструкторы, авторизация, сущности, ошибки, переводы,
+CLI) — [docs/SDK.ru.md](docs/SDK.ru.md) · [SDK (EN)](docs/SDK.en.md);
+пример скрипта — [examples/quickstart.py](examples/quickstart.py); детали
+авторизации и доказательства — [AUTHENTICATION.md](AUTHENTICATION.md).
 
 ## Безопасность и вклад
 
