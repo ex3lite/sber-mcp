@@ -59,8 +59,7 @@ HTTP-запросами, без Chrome, WebDriver и HAR:
 
 **1. Установка** (команда `sber-unofficial-mcp`):
 ```bash
-git clone https://github.com/ex3lite/sber-mcp && cd sber-mcp
-uv tool install ".[mcp]"        # или: pip install ".[mcp]"
+uv tool install "sber-unofficial-sdk[mcp]"     # или: pipx install "sber-unofficial-sdk[mcp]"
 ```
 
 **2. Вход одной командой.** Интерактивно (скрытым вводом) спросит логин, пароль,
@@ -138,8 +137,7 @@ MCP-сервер — тонкая обёртка над `sber_unofficial`, са�
 SDK **не тянет** зависимости MCP — ставится с одним `certifi`+`curl-cffi`:
 
 ```bash
-git clone https://github.com/ex3lite/sber-mcp && cd sber-mcp
-pip install .            # чистый SDK (без mcp/rich/questionary)
+pip install sber-unofficial-sdk         # чистый SDK (без mcp/rich/questionary)
 ```
 
 **Пайплайн целиком в коде — без CLI и без браузера.** Deviceprint генерируется

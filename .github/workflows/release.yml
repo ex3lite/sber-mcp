@@ -2,8 +2,9 @@ name: Release
 
 # Cut a release by pushing a tag: `git tag v0.6.0 && git push origin v0.6.0`
 # (bump sber_unofficial.__version__ to match first). Or run manually from the
-# Actions tab with a tag input. Builds the wheel + sdist and publishes them to a
-# GitHub Release. One package = SDK core + optional [mcp] server.
+# Actions tab with a tag input. Builds the wheel + sdist, attaches them to a
+# GitHub Release, and publishes to PyPI via OIDC Trusted Publishing (no token).
+# One package = SDK core + optional [mcp] server.
 on:
   push:
     tags: ["v*"]
@@ -14,7 +15,8 @@ on:
         required: true
 
 permissions:
-  contents: write
+  contents: write   # create the GitHub Release
+  id-token: write   # OIDC for PyPI Trusted Publishing (no secret to store)
 
 jobs:
   release:
@@ -48,21 +50,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           notes="$(cat <<'EOF'
-          One package, two ways to use it — download the wheel below.
+          One package, two ways to use it.
 
-          **SDK (core, `certifi` + `curl-cffi` only):**
+          **From PyPI:**
           ```
-          pip install ./sber_unofficial_readonly-*.whl
+          pip install sber-unofficial-sdk            # SDK core
+          pip install "sber-unofficial-sdk[mcp]"     # + MCP server
           ```
 
-          **SDK + MCP server (adds `mcp` + `rich` + `questionary`):**
-          ```
-          pip install "./sber_unofficial_readonly-*.whl[mcp]"
-          ```
+          Or grab the wheel below and `pip install ./sber_unofficial_sdk-*.whl` (add `[mcp]` for the server).
 
           Browserless, no-CLI auth pipeline and full docs: see the README.
           EOF
           )"
+          # Idempotent: create the release, or just (re)upload assets if it exists.
           gh release create "${{ steps.tag.outputs.tag }}" dist/* \
-            --title "${{ steps.tag.outputs.tag }}" \
-            --notes "$notes"
+            --title "${{ steps.tag.outputs.tag }}" --notes "$notes" \
+            || gh release upload "${{ steps.tag.outputs.tag }}" dist/* --clobber
+      - name: Publish to PyPI (OIDC Trusted Publishing)
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true

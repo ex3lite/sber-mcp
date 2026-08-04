@@ -56,8 +56,8 @@ Live leave-one-out тест read-only web API подтвердил минима�
 SDK ставится без зависимостей MCP (`certifi`+`curl-cffi`+`tzdata`):
 
 ```bash
-git clone https://github.com/ex3lite/sber-mcp && cd sber-mcp
-pip install .            # чистый SDK; или `uv sync` для dev-окружения
+pip install sber-unofficial-sdk         # чистый SDK
+# из исходников: git clone https://github.com/ex3lite/sber-mcp && cd sber-mcp && uv sync
 ```
 
 Пакет даёт модуль `sber_unofficial` и два console-script'а: `sber-unofficial`

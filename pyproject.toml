@@ -1,5 +1,5 @@
 [project]
-name = "sber-unofficial-readonly"
+name = "sber-unofficial-sdk"
 # Single source of truth: sber_unofficial.__version__ (read statically at build).
 dynamic = ["version"]
 description = "Unofficial async SDK for observed SberBank Online web endpoints"

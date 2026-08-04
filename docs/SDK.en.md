@@ -21,8 +21,8 @@ server's dependencies are a separate `[mcp]` extra). Capabilities:
 ## Install
 
 ```bash
-git clone https://github.com/ex3lite/sber-mcp && cd sber-mcp
-pip install .            # pure SDK; or `uv sync` for a dev env
+pip install sber-unofficial-sdk         # pure SDK
+# from source: git clone https://github.com/ex3lite/sber-mcp && cd sber-mcp && uv sync
 ```
 
 This gives the `sber_unofficial` module and two console scripts: `sber-unofficial`
