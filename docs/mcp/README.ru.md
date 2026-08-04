@@ -4,7 +4,7 @@
 > Перед использованием прочитайте [Отказ от ответственности](../../DISCLAIMER.md).
 > Это неофициальный проект, не связанный с ПАО Сбербанк. Использование на свой риск.
 
-<p align="center"><img src="img/banner.svg" alt="SBER MCP" width="620"></p>
+<p align="center"><img src="../img/ru/banner.svg" alt="SBER MCP" width="620"></p>
 
 MCP-сервер (`sber-unofficial-mcp`) даёт агенту доступ к неофициальному SDK
 СберБанк Онлайн: авторизация с нуля, повторный вход, чтение продуктов и операций,
@@ -79,12 +79,12 @@ sber-unofficial-mcp status      # проверить, что профиль со
 
 **Как это выглядит.**
 
-<p align="center"><img src="img/login.svg" alt="Вход одной командой" width="720"></p>
-<p align="center"><img src="img/status.svg" alt="Статус профиля" width="520"></p>
+<p align="center"><img src="../img/ru/hero-login.svg" alt="Вход одной командой" width="720"></p>
+<p align="center"><img src="../img/ru/status.svg" alt="Статус профиля" width="520"></p>
 
 Агент отвечает на вопрос пользователя, вызвав инструмент MCP:
 
-<p align="center"><img src="img/claude-chat.svg" alt="Агент отвечает через MCP" width="720"></p>
+<p align="center"><img src="../img/ru/agent-chat.svg" alt="Агент отвечает через MCP" width="720"></p>
 
 ---
 

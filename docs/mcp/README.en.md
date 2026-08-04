@@ -4,7 +4,7 @@
 > Read the [Disclaimer](../../DISCLAIMER.md) first.
 > This is an unofficial project, not affiliated with Sberbank. Use at your own risk.
 
-<p align="center"><img src="img/banner.svg" alt="SBER MCP" width="620"></p>
+<p align="center"><img src="../img/en/banner.svg" alt="SBER MCP" width="620"></p>
 
 The MCP server (`sber-unofficial-mcp`) gives an agent access to the unofficial
 SberBank Online SDK: authentication from scratch, returning login, reading
@@ -79,12 +79,12 @@ and no cookies again.
 
 **What it looks like.**
 
-<p align="center"><img src="img/login.svg" alt="One-command login" width="720"></p>
-<p align="center"><img src="img/status.svg" alt="Profile status" width="520"></p>
+<p align="center"><img src="../img/en/hero-login.svg" alt="One-command login" width="720"></p>
+<p align="center"><img src="../img/en/status.svg" alt="Profile status" width="520"></p>
 
 The agent answers a user's question by calling an MCP tool:
 
-<p align="center"><img src="img/claude-chat.svg" alt="The agent answers via MCP" width="720"></p>
+<p align="center"><img src="../img/en/agent-chat.svg" alt="The agent answers via MCP" width="720"></p>
 
 ---
 

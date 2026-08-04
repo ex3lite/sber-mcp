@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 336" width="760" height="336" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<defs><pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M47.5 0V48" stroke="#161B19" stroke-width="1"/></pattern></defs>
+<rect width="760" height="336" rx="14" fill="#0A0C0B"/>
+<rect x="0.5" y="0.5" width="759" height="335" rx="13" fill="#0A0C0B" stroke="#222926"/>
+<path d="M0 44h760" stroke="#222926"/>
+<circle cx="22" cy="22" r="5" fill="#262C29"/><circle cx="40" cy="22" r="5" fill="#262C29"/><circle cx="58" cy="22" r="5" fill="#262C29"/>
+<text x="380.0" y="27" font-size="13" fill="#7E8884" text-anchor="middle" letter-spacing="0.4">sber-unofficial-mcp status</text>
+<text x="296" y="92" font-size="15" fill="#7E8884" text-anchor="end">状态目录</text><text x="320" y="92" font-size="15" fill="#E8ECEA">~/.config/sber-mcp</text>
+<text x="296" y="126" font-size="15" fill="#7E8884" text-anchor="end">配置档</text><text x="320" y="126" font-size="15" fill="#E8ECEA">default</text>
+<text x="296" y="160" font-size="15" fill="#7E8884" text-anchor="end">已保存的会话</text><text x="344" y="160" font-size="15" fill="#3ADB6A" font-weight="700">已就位</text><path d="M318 151 l3.82 3.82 l6.8 -7.65" fill="none" stroke="#3ADB6A" stroke-width="1.87" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="296" y="194" font-size="15" fill="#7E8884" text-anchor="end">Deviceprint</text><text x="344" y="194" font-size="15" fill="#3ADB6A" font-weight="700">已就位</text><path d="M318 185 l3.82 3.82 l6.8 -7.65" fill="none" stroke="#3ADB6A" stroke-width="1.87" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="296" y="228" font-size="15" fill="#7E8884" text-anchor="end">Antifraud deviceprint</text><text x="344" y="228" font-size="15" fill="#3ADB6A" font-weight="700">已就位</text><path d="M318 219 l3.82 3.82 l6.8 -7.65" fill="none" stroke="#3ADB6A" stroke-width="1.87" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="296" y="262" font-size="15" fill="#7E8884" text-anchor="end">转账 / 变更操作</text><text x="344" y="262" font-size="15" fill="#3ADB6A" font-weight="700">可用</text><path d="M318 253 l3.82 3.82 l6.8 -7.65" fill="none" stroke="#3ADB6A" stroke-width="1.87" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32 284h696" stroke="#222926"/>
+<text x="32" y="314" font-size="14" fill="#21A038">→ 完成。可接入 Claude / Codex / Cursor。</text>
+</svg>

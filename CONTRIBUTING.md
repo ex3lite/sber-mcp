@@ -34,8 +34,25 @@ uv run ruff check .            # must be clean
 - Add a test for any non-trivial logic (a branch, a parser, a money/auth path).
 - Update the trilingual docs (`docs/mcp/README.{ru,en,zh}.md`) when you change the
   tool surface. RU is the source of truth; EN/ZH mirror it.
-- Screenshots are generated from `tools/render_screenshots.py` with synthetic data —
-  regenerate rather than hand-editing SVGs.
+- **`README.md`, `README.en.md`, `README.zh.md` and `docs/img/` are generated** —
+  never edit them by hand. Edit the source and re-run the generator:
+
+  ```bash
+  python tools/render_brand.py     # stdlib only, no install needed
+  ```
+
+  | To change | Edit |
+  |---|---|
+  | README prose, per language | `docs/brand/readme.{ru,en,zh}.md` |
+  | Text inside a graphic | `docs/brand/content.toml` |
+  | A graphic's layout | `tools/render_brand.py` |
+
+  RU is the source of truth for both; translate from it, never between
+  translations. The version and the tool list are read out of the MCP server, so
+  never type either by hand — a new tool appears in every language automatically,
+  and a tool whose name fits no group in `TOOL_GROUPS` fails the render on purpose.
+  All sample data is synthetic. CI regenerates on `main` and fails a PR whose
+  committed output is stale.
 
 ## Architecture notes
 

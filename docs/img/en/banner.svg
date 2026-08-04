@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" font-family="'Helvetica Neue',Arial,sans-serif">
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#008cff"/><stop offset="0.28" stop-color="#00b0c8"/><stop offset="0.52" stop-color="#1aaa3e"/><stop offset="0.76" stop-color="#8ccd28"/><stop offset="1" stop-color="#fae000"/></linearGradient>
+<linearGradient id="sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="scanG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#008cff" stop-opacity="0"/><stop offset="0.46" stop-color="#00b0c8" stop-opacity="0.10"/><stop offset="0.5" stop-color="#8ccd28" stop-opacity="0.18"/><stop offset="0.54" stop-color="#8ccd28" stop-opacity="0"/></linearGradient>
+<clipPath id="card"><rect x="0.5" y="0.5" width="1199" height="299" rx="16"/></clipPath>
+<clipPath id="ruleClip"><rect x="64" y="216" width="1072" height="3" rx="1.5"/></clipPath>
+<style>.tok{transform-box:fill-box;transform-origin:center;animation:swap 8s cubic-bezier(.62,.03,.2,1) infinite}.tok.b{animation-delay:-4s}@keyframes swap{0%{opacity:0;transform:translateY(34px) scale(.9)}7%{opacity:1;transform:translateY(0) scale(1)}43%{opacity:1;transform:translateY(0) scale(1)}50%{opacity:0;transform:translateY(-34px) scale(.9)}100%{opacity:0;transform:translateY(-34px) scale(.9)}}.cmd{animation:swapc 8s cubic-bezier(.5,.1,.2,1) infinite}.cmd.b{animation-delay:-4s}@keyframes swapc{0%{opacity:0;transform:translateY(9px)}7%{opacity:1;transform:translateY(0)}43%{opacity:1;transform:translateY(0)}50%{opacity:0;transform:translateY(-9px)}100%{opacity:0;transform:translateY(-9px)}}.rule{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);animation:draw 1s .3s cubic-bezier(.2,.8,.2,1) forwards}@keyframes draw{to{transform:scaleX(1)}}.shine{transform:translateX(-160px);animation:shineMove 4.4s 1.5s ease-in-out infinite}@keyframes shineMove{0%{transform:translateX(-160px)}55%{transform:translateX(1150px)}100%{transform:translateX(1150px)}}.scan{transform:translateY(-320px);animation:scan 1.5s .1s ease-out forwards}@keyframes scan{to{transform:translateY(320px)}}.unof{animation:unof 3s ease-in-out infinite}@keyframes unof{0%,100%{stroke-opacity:.55}50%{stroke-opacity:1}}.fade{opacity:0;animation:fade .7s ease forwards}.f1{animation-delay:.15s}@keyframes fade{to{opacity:1}}@media (prefers-reduced-motion:reduce){.tok,.cmd,.rule,.shine,.scan,.unof,.fade{animation:none}.tok.a,.cmd.a,.fade{opacity:1;transform:none}.tok.b,.cmd.b{opacity:0}.rule{transform:none}.scan{display:none}}</style>
+</defs>
+<rect x="0.5" y="0.5" width="1199" height="299" rx="16" fill="#08090A" stroke="#1A1C1E"/>
+<g clip-path="url(#card)"><rect class="scan" x="0" y="0" width="1200" height="300" fill="url(#scanG)"/></g>
+<g class="fade f1">
+<text x="64" y="64" font-size="19" letter-spacing="4" fill="#7E8884">MCP SERVER · ASYNC PYTHON SDK</text>
+<text x="64" y="93" font-size="15" fill="#4E5754" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">client ↔ Sberbank · secrets never pass through the agent</text>
+</g>
+<g class="fade f1">
+<g class="unof" stroke="#E9B23C" stroke-opacity="0.55"><rect x="980.5" y="46.5" width="156" height="35" rx="17.5" fill="#E9B23C" fill-opacity="0.1"/></g>
+<path d="M1000 71 l7 -12.5 7 12.5 z M1007 62.2 v4.6 M1007 68.6 v1.4" fill="none" stroke="#F0B93A" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1022" y="70" font-size="13" font-weight="700" letter-spacing="2.5" fill="#F0B93A" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">UNOFFICIAL</text>
+</g>
+<text x="62" y="192" font-size="96" font-weight="800" letter-spacing="-2" fill="url(#g)">SBER-</text>
+<g class="tok a">
+<text x="356" y="192" font-size="96" font-weight="800" letter-spacing="-2" fill="#F4F6F5">MCP</text>
+<text x="596" y="192" font-size="96" font-weight="700" letter-spacing="-2" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace"><tspan fill="#4E5754">[</tspan><tspan fill="#8ccd28">0.6.3</tspan><tspan fill="#4E5754">]</tspan></text>
+</g>
+<g class="tok b" opacity="0">
+<text x="356" y="192" font-size="96" font-weight="800" letter-spacing="-2" fill="#F4F6F5">SDK</text>
+<text x="568" y="192" font-size="96" font-weight="700" letter-spacing="-2" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace"><tspan fill="#4E5754">[</tspan><tspan fill="#8ccd28">0.6.3</tspan><tspan fill="#4E5754">]</tspan></text>
+</g>
+<rect class="rule" x="64" y="216" width="1072" height="3" rx="1.5" fill="url(#g)"/>
+<g clip-path="url(#ruleClip)"><rect class="shine" x="0" y="214" width="150" height="7" fill="url(#sh)"/></g>
+<rect x="64.5" y="240.5" width="439" height="41" rx="11" fill="#0A0E0D" stroke="url(#g)" stroke-opacity="0.5"/>
+<path d="M86 254 l7 7 -7 7" fill="none" stroke="#8ccd28" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="15">
+<text class="cmd a" x="108" y="266"><tspan fill="#8ccd28" font-weight="700">uv</tspan><tspan fill="#7E8884"> tool install </tspan><tspan fill="#E8ECEA">sber-unofficial-mcp</tspan></text>
+<text class="cmd b" x="108" y="266" opacity="0"><tspan fill="#8ccd28" font-weight="700">uv</tspan><tspan fill="#7E8884"> add </tspan><tspan fill="#E8ECEA">sber-unofficial-sdk</tspan></text>
+</g>
+<g stroke="#3D453F" stroke-width="1.4" fill="none"><rect x="470" y="255" width="10" height="10" rx="2"/><path d="M477 255 v-1.6 a2 2 0 0 0 -2 -2 h-6 a2 2 0 0 0 -2 2 v6 a2 2 0 0 0 2 2 h1.6"/></g>
+<text x="1136" y="267" font-size="15" fill="#5A625E" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">MIT · Python 3.11+ · 14 tools</text>
+</svg>

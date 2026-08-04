@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 582" width="1200" height="582" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<defs><pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M47.5 0V48" stroke="#161B19" stroke-width="1"/></pattern></defs>
+<rect width="1200" height="582" rx="16" fill="#0A0C0B"/>
+<rect x="0.5" y="0.5" width="1199" height="581" rx="16" fill="none" stroke="#222926"/>
+<text x="40" y="58" font-size="13" letter-spacing="3.2" fill="#7E8884">14 个 MCP 工具</text>
+<text x="1146" y="58" font-size="13" letter-spacing="1.2" fill="#E9B23C" text-anchor="end">需人工明确确认</text>
+<circle cx="1160" cy="54" r="3.5" fill="#E9B23C"/>
+<rect x="40.5" y="104.5" width="539" height="206" rx="12" fill="#101413" stroke="#222926"/>
+<text x="64" y="138" font-size="12" letter-spacing="2.4" fill="#3ADB6A">认证</text>
+<text x="555" y="138" font-size="12" fill="#4E5754" text-anchor="end">4</text>
+<path d="M64 154h491" stroke="#222926"/>
+<circle cx="70" cy="181" r="3" fill="#1B7A2C"/><text x="86" y="186" font-size="15" fill="#E8ECEA">sber_setup_status</text>
+<circle cx="70" cy="213" r="3" fill="#1B7A2C"/><text x="86" y="218" font-size="15" fill="#E8ECEA">sber_auth_start</text>
+<circle cx="70" cy="245" r="3" fill="#1B7A2C"/><text x="86" y="250" font-size="15" fill="#E8ECEA">sber_auth_continue</text>
+<circle cx="70" cy="277" r="3" fill="#1B7A2C"/><text x="86" y="282" font-size="15" fill="#E8ECEA">sber_auth_resend_otp</text>
+<rect x="620.5" y="104.5" width="539" height="206" rx="12" fill="#101413" stroke="#222926"/>
+<text x="644" y="138" font-size="12" letter-spacing="2.4" fill="#3ADB6A">读取</text>
+<text x="1135" y="138" font-size="12" fill="#4E5754" text-anchor="end">3</text>
+<path d="M644 154h491" stroke="#222926"/>
+<circle cx="650" cy="181" r="3" fill="#1B7A2C"/><text x="666" y="186" font-size="15" fill="#E8ECEA">sber_products</text>
+<circle cx="650" cy="213" r="3" fill="#1B7A2C"/><text x="666" y="218" font-size="15" fill="#E8ECEA">sber_operations</text>
+<circle cx="650" cy="245" r="3" fill="#1B7A2C"/><text x="666" y="250" font-size="15" fill="#E8ECEA">sber_operations_page</text>
+<rect x="40.5" y="342.5" width="539" height="238" rx="12" fill="#101413" stroke="#222926"/>
+<text x="64" y="376" font-size="12" letter-spacing="2.4" fill="#3ADB6A">会话</text>
+<text x="555" y="376" font-size="12" fill="#4E5754" text-anchor="end">2</text>
+<path d="M64 392h491" stroke="#222926"/>
+<circle cx="70" cy="419" r="3" fill="#1B7A2C"/><text x="86" y="424" font-size="15" fill="#E8ECEA">sber_session_info</text>
+<circle cx="70" cy="451" r="3" fill="#1B7A2C"/><text x="86" y="456" font-size="15" fill="#E8ECEA">sber_session_close</text>
+<rect x="620.5" y="342.5" width="539" height="238" rx="12" fill="#101413" stroke="#222926"/>
+<text x="644" y="376" font-size="12" letter-spacing="2.4" fill="#3ADB6A">变更操作</text>
+<text x="1135" y="376" font-size="12" fill="#4E5754" text-anchor="end">5</text>
+<path d="M644 392h491" stroke="#222926"/>
+<circle cx="650" cy="419" r="3" fill="#1B7A2C"/><text x="666" y="424" font-size="15" fill="#E8ECEA">sber_card_rename</text>
+<circle cx="650" cy="451" r="3" fill="#1B7A2C"/><text x="666" y="456" font-size="15" fill="#E8ECEA">sber_transfer_start</text>
+<circle cx="650" cy="483" r="3" fill="#1B7A2C"/><text x="666" y="488" font-size="15" fill="#E8ECEA">sber_transfer_prepare</text>
+<circle cx="650" cy="515" r="3" fill="#E9B23C"/><text x="666" y="520" font-size="15" fill="#E9B23C">sber_transfer_confirm</text><text x="1135" y="520" font-size="12" fill="#E9B23C" text-anchor="end">真实资金</text>
+<circle cx="650" cy="547" r="3" fill="#1B7A2C"/><text x="666" y="552" font-size="15" fill="#E8ECEA">sber_transfer_resolve_uncertain</text>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<defs><pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M47.5 0V48" stroke="#161B19" stroke-width="1"/></pattern></defs>
+<rect width="1200" height="600" rx="16" fill="#0A0C0B"/>
+<rect width="1200" height="600" rx="16" fill="url(#grid)"/>
+<rect x="0.5" y="0.5" width="1199" height="599" rx="16" fill="none" stroke="#222926"/>
+<text x="60" y="52" font-size="13" letter-spacing="3.2" fill="#7E8884">ГДЕ ЖИВУТ СЕКРЕТЫ</text>
+<rect x="60.5" y="76.5" width="1079" height="99" rx="12" fill="#101413" stroke="#222926"/>
+<text x="96" y="118" font-size="20" font-weight="700" letter-spacing="1.4" fill="#E8ECEA">АГЕНТ</text>
+<text x="96" y="146" font-size="14" fill="#7E8884">Claude Code · Claude Desktop · Codex · Cursor</text>
+<path d="M140 176V241" stroke="#3A423E" stroke-width="2"/><path d="M140 250 l-6 -10 h12 z" fill="#3A423E"/>
+<text x="176" y="207" font-size="15" fill="#E8ECEA">вызовы инструментов — sber_products() · sber_operations() · sber_transfer_prepare()</text>
+<text x="176" y="233" font-size="15"><tspan fill="#E9B23C">никогда:</tspan><tspan fill="#7E8884">  логин · пароль · PIN · OTP · deviceprint · cookie · token</tspan></text>
+<rect x="60.5" y="256.5" width="1079" height="143" rx="12" fill="#101413" stroke="#222926"/>
+<path d="M61 270v116" stroke="#21A038" stroke-width="3" stroke-linecap="round"/>
+<text x="96" y="298" font-size="20" font-weight="700" letter-spacing="1.4" fill="#E8ECEA">MCP-СЕРВЕР</text>
+<text x="96" y="326" font-size="14" fill="#7E8884">ваша машина · держит сессию · читает ящик секретов 0600 и удаляет его до сети</text>
+<rect x="96.5" y="344.5" width="196" height="34" rx="8" fill="#161B19" stroke="#222926"/><text x="194.0" y="366" font-size="13" fill="#C9CFCB" text-anchor="middle">активная сессия</text>
+<rect x="308.5" y="344.5" width="230" height="34" rx="8" fill="#161B19" stroke="#222926"/><text x="423.0" y="366" font-size="13" fill="#C9CFCB" text-anchor="middle">ящик секретов 0600</text>
+<rect x="554.5" y="344.5" width="242" height="34" rx="8" fill="#161B19" stroke="#222926"/><text x="675.0" y="366" font-size="13" fill="#C9CFCB" text-anchor="middle">sber_unofficial SDK</text>
+<path d="M140 400V465" stroke="#3A423E" stroke-width="2"/><path d="M140 474 l-6 -10 h12 z" fill="#3A423E"/>
+<text x="176" y="431" font-size="15" fill="#E8ECEA">HTTPS напрямую — curl-cffi, TLS-отпечаток браузера</text>
+<text x="176" y="457" font-size="15" fill="#7E8884">без прокси, без облака, без инфраструктуры проекта</text>
+<rect x="60.5" y="480.5" width="1079" height="83" rx="12" fill="#101413" stroke="#222926"/>
+<text x="96" y="522" font-size="20" font-weight="700" letter-spacing="1.4" fill="#E8ECEA">СБЕРБАНК ОНЛАЙН</text>
+<text x="96" y="550" font-size="14" fill="#7E8884">online.sberbank.ru — наблюдаемые веб-эндпоинты</text>
+</svg>

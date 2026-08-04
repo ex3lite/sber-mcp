@@ -1,0 +1,105 @@
+name: brand
+
+# Keeps the generated README graphics and the localized READMEs in step with the
+# code they describe. tools/render_brand.py reads the version and the tool list
+# out of the MCP server itself, so a released version bump or a new tool has to
+# reach docs/img/*.svg and README*.md — this workflow is what makes that happen
+# without anyone remembering to run the script.
+#
+# Pure stdlib: bare setup-python, no pip install, no browser, no rasterizer.
+#
+#   pull_request -> check only, fails if the committed output is stale
+#   push to main -> regenerate and commit the drift
+#   schedule     -> refresh docs/data from the GitHub API, then regenerate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - "tools/render_brand.py"
+      - "docs/brand/**"
+      - "docs/data/**"
+      # version and tool list are derived from these:
+      - "mcp/sber_unofficial_mcp/__init__.py"
+      - "mcp/sber_unofficial_mcp/server.py"
+      - ".github/workflows/brand.yml"
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # A PR may not push, and on a fork it could not anyway. Just prove the
+  # committed output matches what the script produces.
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Render
+        run: python tools/render_brand.py
+
+      - name: Fail if the committed output is stale
+        run: |
+          if ! git diff --quiet -- docs/img README.md README.en.md README.zh.md; then
+            echo "::error::docs/img or README*.md is out of date."
+            echo "Run 'python tools/render_brand.py' and commit the result."
+            git diff --stat -- docs/img README.md README.en.md README.zh.md
+            exit 1
+          fi
+          echo "brand output is up to date"
+
+  render:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Star history can only be built forward: one datapoint per day, appended.
+      # Nothing is ever invented — with no data file the chart and its whole
+      # README section simply do not render.
+      - name: Refresh docs/data
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p docs/data
+          today=$(date -u +%F)
+
+          gh api "repos/${GITHUB_REPOSITORY}/contributors?per_page=20&anon=0" \
+            --jq '[.[] | select(.type == "User")
+                       | {login: .login, contributions: .contributions}]' \
+            > docs/data/contributors.json
+
+          stars=$(gh api "repos/${GITHUB_REPOSITORY}" --jq '.stargazers_count')
+          [ -f docs/data/stars.json ] || echo '[]' > docs/data/stars.json
+          jq --arg d "$today" --argjson s "$stars" \
+            '[.[] | select(.date != $d)] + [{date: $d, stars: $s}] | sort_by(.date)' \
+            docs/data/stars.json > docs/data/stars.tmp && mv docs/data/stars.tmp docs/data/stars.json
+
+      - name: Render
+        run: python tools/render_brand.py
+
+      - name: Commit drift
+        run: |
+          if git diff --quiet -- docs/img docs/data README.md README.en.md README.zh.md; then
+            echo "nothing to update"
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/img docs/data README.md README.en.md README.zh.md
+          git commit -m "chore(brand): regenerate README graphics and localized READMEs"
+          git push

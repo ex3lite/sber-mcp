@@ -4,7 +4,7 @@
 > 使用前请先阅读[免责声明](../../DISCLAIMER.md)。
 > 这是一个非官方项目，与俄罗斯联邦储蓄银行无关。风险自负。
 
-<p align="center"><img src="img/banner.svg" alt="SBER MCP" width="620"></p>
+<p align="center"><img src="../img/zh/banner.svg" alt="SBER MCP" width="620"></p>
 
 MCP 服务器（`sber-unofficial-mcp`）让智能体访问非官方的 SberBank Online SDK：
 从零登录、再次登录、读取产品与交易、重命名银行卡，以及在本人产品之间转账。
@@ -69,12 +69,12 @@ sber-unofficial-mcp status      # 检查配置档是否已保存
 
 **界面效果。**
 
-<p align="center"><img src="img/login.svg" alt="一条命令登录" width="720"></p>
-<p align="center"><img src="img/status.svg" alt="账户状态" width="520"></p>
+<p align="center"><img src="../img/zh/hero-login.svg" alt="一条命令登录" width="720"></p>
+<p align="center"><img src="../img/zh/status.svg" alt="账户状态" width="520"></p>
 
 Agent 通过调用 MCP 工具回答用户的问题：
 
-<p align="center"><img src="img/claude-chat.svg" alt="Agent 通过 MCP 回答" width="720"></p>
+<p align="center"><img src="../img/zh/agent-chat.svg" alt="Agent 通过 MCP 回答" width="720"></p>
 
 ---
 
