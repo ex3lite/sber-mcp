@@ -509,6 +509,7 @@ class SessionState:
     expects: list[str] = field(default_factory=list)
     inbox_path: Path | None = None
     inbox_inode: tuple[int, int] | None = None
+    inbox_fd: int | None = None
     challenge_code: str | None = None
     challenge_expires: datetime | None = None
     captcha_artifact: Path | None = None
@@ -567,24 +568,34 @@ class Registry:
         return st
 
     # -- inbox --
+    def _close_inbox_fd(self, st: SessionState) -> None:
+        if st.inbox_fd is not None:
+            try:
+                os.close(st.inbox_fd)
+            except OSError:
+                pass
+            st.inbox_fd = None
+
     def arm_inbox(self, st: SessionState, expects: list[str]) -> Path:
         _require_private_dir(self.home)
         session_dir = self._inbox_root / st.session_id
         session_dir.mkdir(parents=True, exist_ok=True)
         os.chmod(session_dir, 0o700)
         _require_private_dir(session_dir)
+        self._close_inbox_fd(st)
         for existing in session_dir.iterdir():          # drop stale answers
             if existing.name.startswith("otp-"):
                 existing.unlink()
         nonce = secrets.token_hex(4)
         path = session_dir / f"otp-{nonce}.txt"
-        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY
+        # Keep the fd open for the challenge's lifetime: os.fstat(fd).st_nlink drops
+        # to 0 the moment the armed file is unlinked, so an unlink+recreate swap
+        # (vim/sed -i) is detected even where the OS reuses the inode number.
+        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_RDONLY
                      | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0), 0o600)
-        try:
-            info = os.fstat(fd)
-            st.inbox_inode = (info.st_dev, info.st_ino)
-        finally:
-            os.close(fd)
+        info = os.fstat(fd)
+        st.inbox_inode = (info.st_dev, info.st_ino)
+        st.inbox_fd = fd
         st.inbox_path, st.expects, st.consumed = path, list(expects), False
         return path
 
@@ -594,21 +605,27 @@ class Registry:
             raise ValueError("no open challenge")
         if st.consumed:
             raise ValueError("challenge already consumed")
+        # Detect an unlink+recreate swap first — robust to inode-number reuse.
+        if st.inbox_fd is not None and os.fstat(st.inbox_fd).st_nlink == 0:
+            self.arm_inbox(st, st.expects)
+            raise _InboxReplaced()
         raw = _read_session_file(st.inbox_path, require_private=True)
         info = st.inbox_path.lstat()
         if st.inbox_inode is not None and (info.st_dev, info.st_ino) != st.inbox_inode:
-            # vim/sed -i replaced the inode (and likely the mode) — refuse and re-arm.
+            # inode changed outright (e.g. moved onto a new device/inode) — refuse.
             self.arm_inbox(st, st.expects)
             raise _InboxReplaced()
         if not raw.strip():
             return None
         st.consumed = True                              # before use: single-shot
         os.unlink(st.inbox_path)                         # wipe before the network call
+        self._close_inbox_fd(st)
         st.inbox_path = None
         lines = [ln.strip() for ln in raw.decode("utf-8").splitlines() if ln.strip()]
         return lines
 
     def clear_inbox(self, st: SessionState) -> None:
+        self._close_inbox_fd(st)
         session_dir = self._inbox_root / st.session_id
         if session_dir.exists():
             for f in session_dir.iterdir():
