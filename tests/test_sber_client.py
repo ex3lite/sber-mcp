@@ -254,7 +254,11 @@ def test_stale_session_is_warmed_before_business_request():
         observed_headers={},
     )
     client = SberClient(seed, session=fake)
-    client._last_warmup = 0
+    # Seed the last-warmup far in the past. time.monotonic() is time-since-boot, so on
+    # a freshly-booted CI runner it can be below WARMUP_DEBOUNCE_SECONDS — then
+    # `monotonic() - 0` would skip the warm-up. A large negative is "long ago" for any
+    # monotonic origin.
+    client._last_warmup = -(10**9)
     assert client.products() == ([], [])
     assert fake.calls[0][0].endswith(WARMUP_PATH)
     assert fake.calls[1][0].endswith(PRODUCTS_PATH)
