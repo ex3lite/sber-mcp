@@ -1,0 +1,10 @@
+include AUTHENTICATION.md
+include DISCLAIMER.md
+recursive-include docs *.md
+
+# The sdist ships the test suite; include the repo-local back-compat shims and
+# dev tools it imports so the tests remain runnable from an unpacked sdist.
+# These land in the sdist only — the wheel is built from [tool.setuptools] packages.
+include sber_client.py
+recursive-include outputs *.py *.md
+recursive-include tools *.py

@@ -1,0 +1,38 @@
+MIT License
+
+Copyright (c) 2026 sber-unofficial-readonly contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+ADDITIONAL DISCLAIMER (see DISCLAIMER.md for the full trilingual text)
+
+This is an UNOFFICIAL, independently developed project. It is NOT affiliated
+with, authorized, endorsed by, or connected to Sberbank (ПАО Сбербанк) or any
+of its subsidiaries. All trademarks are the property of their respective owners.
+
+The software talks to endpoints that were reconstructed by observation; it may
+break at any time and may violate the terms of service of the target system.
+Using it can result in account restrictions or blocking. It handles real
+authentication credentials and can move real money. You use it entirely at your
+own risk and are solely responsible for complying with all applicable laws and
+agreements. To the maximum extent permitted by law, the authors and contributors
+accept NO liability for any direct, indirect, incidental, or consequential
+damages — including financial loss, data loss, account actions, or legal
+consequences — arising from the use, misuse, or inability to use this software.

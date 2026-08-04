@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --extra mcp --python ${{ matrix.python-version }}
+      - name: Lint
+        run: uv run ruff check .
+      - name: Layering guard
+        # The package must not import the repo-local back-compat shims.
+        run: "! grep -rnE '^[[:space:]]*(from|import) (sber_client|outputs)' sber_unofficial/"
+      - name: Tests
+        run: uv run pytest -q
+
+  types:
+    # Informational: ~59 remaining errors are dynamic-JSON typing debt, not a
+    # layering issue. Flip to blocking in a separate PR once the count is zero.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --python 3.11
+      - run: uv run mypy

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/ex3lite/sber-mcp/security/advisories/new
+    about: Report privately — never in a public issue. See SECURITY.md.

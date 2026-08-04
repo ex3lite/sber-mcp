@@ -1,0 +1,43 @@
+name: Bug report
+description: Something doesn't work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste secrets.** No credentials, cookies, `deviceprint`, session
+        files, OTP/PIN, HAR, balances, or account/card numbers. Redact everything.
+        Security problems go through [SECURITY.md](../blob/main/SECURITY.md), not here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. sber-unofficial-mcp ...
+        2. tool call / agent step ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: MCP host
+      placeholder: Claude Code / Claude Desktop / Codex / Cursor / other
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "`sber-unofficial-mcp status` header, or the git commit"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Envelope / error (redacted)
+      description: The `code` / `next_action` / `message` fields. No raw secrets.
+      render: json

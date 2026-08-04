@@ -1,0 +1,54 @@
+[project]
+name = "sber-unofficial-readonly"
+version = "0.6.0"
+description = "Unofficial async SDK for observed SberBank Online web endpoints"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+# tzdata: zoneinfo("Europe/Moscow") is resolved at import; a system tzdb is used
+# first, but Windows and slim/distroless containers have none — without this the
+# package fails to import.
+dependencies = ["certifi>=2025.1.31", "curl-cffi>=0.15.0,<0.16", "tzdata"]
+
+[project.optional-dependencies]
+# The MCP server + a polished interactive CLI. Kept optional so the core SDK
+# stays at certifi + curl-cffi. rich/questionary drive the login UI and degrade
+# gracefully (plain prompts) when absent or not attached to a TTY.
+mcp = ["mcp>=1.2", "rich>=13", "questionary>=2"]
+
+[project.scripts]
+sber-unofficial = "sber_unofficial.__main__:main"
+sber-unofficial-mcp = "sber_unofficial.mcp_server:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+# Ship only the package. The root sber_client.py and outputs/ are repo-local
+# backward-compat shims and are deliberately not distributed in the wheel.
+packages = ["sber_unofficial"]
+
+[tool.setuptools.package-data]
+sber_unofficial = ["py.typed"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.6", "mypy>=1.11"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff.lint]
+# High-signal only. E501 (line length) is intentionally off: the code uses long
+# lines deliberately and reflowing them all is churn without value.
+select = ["E", "F", "W", "B"]
+ignore = ["E501"]
+
+[tool.mypy]
+# Not yet a blocking gate: ~59 remaining errors are dynamic-JSON typing debt in
+# the parser/response paths, not a layering issue. Flip to blocking once at zero.
+python_version = "3.11"
+files = ["sber_unofficial", "sber_client.py"]
+ignore_missing_imports = true

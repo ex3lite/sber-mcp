@@ -1,0 +1,23 @@
+.venv/
+__pycache__/
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+.DS_Store
+graphify-out/
+work/
+
+# Reverse-engineered Sber frontend snapshot (26 MB of proprietary JS/assets).
+# Regenerated locally by tools/build_frontend_snapshot.py; not for version control.
+original_source_client/
+
+# Active authentication material
+*.har
+*.session.json
+cookies*.txt
+*cookies*.json
+authsber*.txt
+*deviceprint*.txt
+.env
+.env.*
