@@ -414,6 +414,40 @@ async for operation in sber.operations.iter(resource=f"card:{card.id}"):
     print(operation.id, operation.date, operation.amount, operation.balance_after)
 ```
 
+### Детали операции, лимиты карты, аналитика (PFM)
+
+```python
+from datetime import date
+
+# Детали одной операции по её uohId (из operations.list / .iter)
+detail = await sber.operations.details(operation.id)
+print(detail.title, detail.state, detail.amount)
+for field in detail.fields:
+    print(field.name, field.value)
+
+# Лимиты и кредитные условия карты (полный PAN не хранится — только last4)
+info = await sber.cards.info(card.id)          # tuple[CardInfo, ...]
+c = info[0]
+print(c.last4, c.card_holder, c.expire_date)
+print(c.limits.available, c.limits.purchase, c.limits.available_total)
+if c.credit:
+    print(c.credit.limit, c.credit.debt, c.credit.min_payment, c.credit.min_payment_date)
+
+limits = await sber.cards.limits(card.id)      # быстрый доступ к CardLimits | None
+
+# PFM-аналитика: траты по категориям за период
+amounts = await sber.analytics.amounts(
+    from_=date(2026, 8, 1), to=date(2026, 8, 31), income_type="outcome",
+)
+for period in amounts.periods:
+    print(period.income_type, period.national_amount)
+    for cat in period.categories:
+        print(" ", cat.name, cat.national_amount, cat.count_operations)
+```
+
+Эти три read-эндпоинта восстановлены из реального трафика и входят в read-only
+allowlist наравне с `products`/`operations`.
+
 ### Объекты карт и счетов
 
 `products.get()` по-прежнему возвращает чистые frozen-модели для сериализации и

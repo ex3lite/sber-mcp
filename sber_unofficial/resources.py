@@ -10,13 +10,17 @@ import re
 from typing import Any, AsyncContextManager, Mapping, Protocol
 
 from ._http import (
+    CARD_INFO_PATH,
     CHANGE_PRODUCT_NAME_PATH,
     CONFIRMATION_WORKFLOW_PATH,
     ME2ME_WORKFLOW_PATH,
+    OPERATION_DETAILS_PATH,
     OPERATIONS_PATH,
+    PFM_AMOUNTS_PATH,
     PRODUCTS_PATH,
     RESOURCE,
     _default_from,
+    _iso_moscow,
     _request_datetime,
     _request_moment,
 )
@@ -30,9 +34,13 @@ from .errors import (
 )
 from .entities import BankAccount, BankCard, BankPortfolio
 from .models import (
+    CardInfo,
+    CardLimits,
     Money,
     Operation,
+    OperationDetail,
     OperationsPage,
+    PfmAmounts,
     PreparedTransfer,
     Products,
     TransferDraft,
@@ -40,7 +48,10 @@ from .models import (
     TransferResult,
     _text,
     operation_sort_key,
+    parse_card_info,
+    parse_operation_details,
     parse_operations,
+    parse_pfm_amounts,
     parse_products,
 )
 from .session import SberCredentials, SessionBundle
@@ -195,6 +206,13 @@ class OperationsAPI:
         ]
         return sorted(operations, key=lambda item: operation_sort_key(item.date), reverse=True)
 
+    async def details(self, uoh_id: str) -> OperationDetail:
+        """Full detail of one operation, addressed by its ``uohId`` (from ``list``/``page``)."""
+        if not isinstance(uoh_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", uoh_id):
+            raise ValueError("uoh_id: непустой идентификатор операции (uohId)")
+        payload = await self._client._post(OPERATION_DETAILS_PATH, {"uohId": uoh_id})
+        return parse_operation_details(payload)
+
 
 class CardsAPI:
     def __init__(self, client: _Client):
@@ -223,6 +241,63 @@ class CardsAPI:
             raise MutationUncertain(
                 "результат переименования неизвестен; сначала перечитайте список карт"
             ) from error
+
+    async def info(self, *card_ids: str | int) -> tuple[CardInfo, ...]:
+        """Card details: limits (purchase/available/total), credit terms, expiry, holder."""
+        if not card_ids:
+            raise ValueError("нужен хотя бы один card_id")
+        ids = [str(_numeric_product_id(c)) for c in card_ids]
+        payload = await self._client._post(CARD_INFO_PATH, {"cardIds": ids})
+        return tuple(parse_card_info(payload))
+
+    async def limits(self, card_id: str | int) -> CardLimits | None:
+        """Spending limits for one card (purchase / available / available-total)."""
+        cards = await self.info(card_id)
+        return cards[0].limits if cards else None
+
+
+class AnalyticsAPI:
+    """Personal-finance analytics: spending and income by category (PFM)."""
+
+    def __init__(self, client: _Client):
+        self._client = client
+
+    async def amounts(
+        self,
+        *,
+        from_: date | datetime,
+        to: date | datetime,
+        income_type: str = "outcome",
+        between_own: bool = True,
+        open_banking: bool = False,
+        show_categories: bool = True,
+        show_products: bool = True,
+    ) -> PfmAmounts:
+        """Category totals for a period. ``income_type`` is 'outcome' (spending) or 'income'."""
+        if income_type not in ("income", "outcome"):
+            raise ValueError("income_type: 'income' или 'outcome'")
+        if _request_moment(from_) > _request_moment(to, end=True):
+            raise ValueError("from_ должен быть не позже to")
+        body: dict[str, Any] = {
+            "filter": {
+                "from": _iso_moscow(from_),
+                "to": _iso_moscow(to, end=True),
+                "incomeType": income_type,
+                "betweenOwnFilter": "on" if between_own else "off",
+                "openBankingFilter": "on" if open_banking else "off",
+                "productFilters": [
+                    {"type": "CARD", "filter": "custom"},
+                    {"type": "CT_ACCOUNT", "filter": "custom"},
+                    {"type": "MANUAL", "filter": "custom"},
+                ],
+            },
+            "display": {
+                "showCategoryAmounts": show_categories,
+                "showProductAmounts": show_products,
+            },
+        }
+        payload = await self._client._post(PFM_AMOUNTS_PATH, body)
+        return parse_pfm_amounts(payload)
 
 
 class TransfersAPI:

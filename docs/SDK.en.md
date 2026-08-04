@@ -156,6 +156,18 @@ async for op in sber.operations.iter(limit=30):
 `Money` is `Decimal amount` + `str currency`. IDs for `operations`/`transfers`
 come from the portfolio's resource fields — never build them by hand.
 
+Extended reads (HAR-verified, in the same read-only allowlist):
+
+```python
+detail = await sber.operations.details(op.id)      # one operation: state, amount, fields[]
+info = await sber.cards.info(card.id)              # tuple[CardInfo] — limits, credit, expiry (last4 only)
+limits = await sber.cards.limits(card.id)          # CardLimits | None (purchase/available/total)
+amounts = await sber.analytics.amounts(            # PFM: spending/income by category
+    from_=date(2026, 8, 1), to=date(2026, 8, 31), income_type="outcome")
+for cat in amounts.periods[0].categories:
+    print(cat.name, cat.national_amount, cat.count_operations)
+```
+
 ## Mutations
 
 Writes need a captured `antifraud_deviceprint` in the bundle. A write whose result

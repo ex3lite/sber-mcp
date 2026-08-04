@@ -446,20 +446,212 @@ class TransferResult:
         )
 
 
+def _int(value: Any) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return 0
+
+
+# ── operation details (POST /uoh-bh/v1/operation/details) ─────────────────────
+
+@dataclass(frozen=True, slots=True)
+class OperationDetailField:
+    name: str
+    type: str
+    value: Money | str | None
+
+
+@dataclass(frozen=True, slots=True)
+class OperationDetail:
+    uoh_id: str
+    form: str
+    title: str
+    amount: Money | None
+    state: str
+    state_name: str
+    state_description: str
+    statement_available: bool
+    fields: tuple[OperationDetailField, ...]
+
+
+def parse_operation_details(payload: Mapping[str, Any]) -> OperationDetail:
+    body = _mapping(payload.get("body"), "body")
+    header = _optional_mapping(body.get("header"))
+    state = _optional_mapping(body.get("state"))
+    raw_fields = body.get("fields")
+    fields: list[OperationDetailField] = []
+    for item in raw_fields if isinstance(raw_fields, list) else []:
+        field = _optional_mapping(item)
+        raw_value = field.get("value")
+        value: Money | str | None = _soft_money(raw_value)
+        if value is None and raw_value is not None and not isinstance(raw_value, Mapping):
+            value = _text(raw_value)
+        fields.append(OperationDetailField(
+            name=_text(field.get("name")), type=_text(field.get("type")), value=value))
+    return OperationDetail(
+        uoh_id=_id(body.get("uohId")),
+        form=_text(body.get("form")),
+        title=_text(header.get("title")),
+        amount=_soft_money(header.get("operationAmount")),
+        state=_text(state.get("category")),
+        state_name=_text(state.get("name")),
+        state_description=_text(state.get("description")),
+        statement_available=bool(body.get("statementAvailable")),
+        fields=tuple(fields),
+    )
+
+
+# ── card details / limits (POST /ufs-carddetail/rest/card/v1/cardInfo) ─────────
+
+@dataclass(frozen=True, slots=True)
+class CardLimits:
+    purchase: Money | None
+    available: Money | None
+    available_total: Money | None
+
+
+@dataclass(frozen=True, slots=True)
+class CreditInfo:
+    limit: Money | None
+    own_sum: Money | None
+    debt: Money | None
+    min_payment: Money | None
+    min_payment_date: str
+
+
+@dataclass(frozen=True, slots=True)
+class CardInfo:
+    id: str
+    name: str
+    last4: str
+    state: str
+    card_holder: str
+    pay_system_type: str
+    expire_date: str
+    limits: CardLimits
+    credit: CreditInfo | None
+
+
+def _credit_info(value: Any) -> CreditInfo | None:
+    credit = _optional_mapping(value)
+    if not credit:
+        return None
+    return CreditInfo(
+        limit=_soft_money(credit.get("creditLimit")),
+        own_sum=_soft_money(credit.get("creditOwnSum")),
+        debt=_soft_money(credit.get("creditDebt")),
+        min_payment=_soft_money(credit.get("creditMinPayment")),
+        min_payment_date=_text(credit.get("creditMinPaymentDate")),
+    )
+
+
+def parse_card_info(payload: Mapping[str, Any]) -> list[CardInfo]:
+    body = _mapping(payload.get("body"), "body")
+    cards_raw = _optional_mapping(body.get("cardDetails")).get("cards")
+    result: list[CardInfo] = []
+    for item in cards_raw if isinstance(cards_raw, list) else []:
+        card = _mapping(item, "card")
+        limits = _optional_mapping(card.get("limits"))
+        result.append(CardInfo(
+            id=_id(card.get("id")),
+            name=_text(card.get("name")),
+            last4=_last4(card.get("number")),        # never store the full PAN
+            state=_text(card.get("state")),
+            card_holder=_text(card.get("cardHolder")),
+            pay_system_type=_text(card.get("paySystemType")),
+            expire_date=_text(card.get("expireDate")),
+            limits=CardLimits(
+                purchase=_soft_money(limits.get("purchaseLimit")),
+                available=_soft_money(limits.get("availableLimit")),
+                available_total=_soft_money(limits.get("availableTotalLimit")),
+            ),
+            credit=_credit_info(card.get("creditType")),
+        ))
+    return result
+
+
+# ── PFM analytics (POST /pfpv_alf_mb/v1.00/alf/amounts) ────────────────────────
+
+@dataclass(frozen=True, slots=True)
+class CategoryAmount:
+    id: str
+    name: str
+    external_id: str
+    national_amount: Money | None
+    visible_amount: Money | None
+    count_operations: int
+
+
+@dataclass(frozen=True, slots=True)
+class PfmPeriod:
+    from_: str
+    to: str
+    income_type: str
+    national_amount: Money | None
+    visible_amount: Money | None
+    categories: tuple[CategoryAmount, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class PfmAmounts:
+    periods: tuple[PfmPeriod, ...]
+
+
+def parse_pfm_amounts(payload: Mapping[str, Any]) -> PfmAmounts:
+    body = _mapping(payload.get("body"), "body")
+    amounts_raw = body.get("amounts")
+    periods: list[PfmPeriod] = []
+    for item in amounts_raw if isinstance(amounts_raw, list) else []:
+        period = _mapping(item, "amounts[]")
+        raw_categories = period.get("categoryAmounts")
+        categories: list[CategoryAmount] = []
+        for c in raw_categories if isinstance(raw_categories, list) else []:
+            cat = _mapping(c, "categoryAmounts[]")
+            categories.append(CategoryAmount(
+                id=_id(cat.get("id")),
+                name=_text(cat.get("name")),
+                external_id=_text(cat.get("externalId")),
+                national_amount=_soft_money(cat.get("nationalAmount")),
+                visible_amount=_soft_money(cat.get("visibleAmount")),
+                count_operations=_int(cat.get("countOperations")),
+            ))
+        periods.append(PfmPeriod(
+            from_=_text(period.get("from")),
+            to=_text(period.get("to")),
+            income_type=_text(period.get("incomeType")),
+            national_amount=_soft_money(period.get("nationalAmount")),
+            visible_amount=_soft_money(period.get("visibleAmount")),
+            categories=tuple(categories),
+        ))
+    return PfmAmounts(periods=tuple(periods))
+
+
 __all__ = [
     "Account",
     "Card",
+    "CardInfo",
     "CardLedgerEntry",
+    "CardLimits",
+    "CategoryAmount",
+    "CreditInfo",
     "Money",
     "Operation",
+    "OperationDetail",
+    "OperationDetailField",
     "OperationsPage",
     "ParseError",
+    "PfmAmounts",
+    "PfmPeriod",
     "PreparedTransfer",
     "Products",
     "Resource",
     "TransferDraft",
     "TransferResource",
     "TransferResult",
+    "parse_card_info",
+    "parse_operation_details",
     "parse_operations",
+    "parse_pfm_amounts",
     "parse_products",
 ]

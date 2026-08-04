@@ -19,11 +19,19 @@ from .errors import (
 from .models import (
     Account,
     Card,
+    CardInfo,
     CardLedgerEntry,
+    CardLimits,
+    CategoryAmount,
+    CreditInfo,
     Money,
     Operation,
+    OperationDetail,
+    OperationDetailField,
     OperationsPage,
     ParseError,
+    PfmAmounts,
+    PfmPeriod,
     PreparedTransfer,
     Products,
     Resource,
@@ -36,6 +44,7 @@ from .pin import AsyncPinAuth, AsyncPrimaryAuth, PinSrp
 from .transport import AsyncTransport, CurlAsyncTransport
 from .resources import (
     AccountsAPI,
+    AnalyticsAPI,
     CardsAPI,
     OperationsAPI,
     ProductsAPI,
@@ -43,11 +52,12 @@ from .resources import (
     TransfersAPI,
 )
 
-__version__ = "0.6.2"
+__version__ = "0.6.3"
 
 __all__ = [
     "Account",
     "AccountsAPI",
+    "AnalyticsAPI",
     "ApiError",
     "ApiRejected",
     "AsyncPinAuth",
@@ -60,9 +70,13 @@ __all__ = [
     "BankCard",
     "BankPortfolio",
     "Card",
+    "CardInfo",
     "CardLedgerEntry",
+    "CardLimits",
     "CardsAPI",
+    "CategoryAmount",
     "CookieRecord",
+    "CreditInfo",
     "CurlAsyncTransport",
     "generate_antifraud_deviceprint",
     "generate_deviceprint",
@@ -71,9 +85,13 @@ __all__ = [
     "Money",
     "MutationUncertain",
     "Operation",
+    "OperationDetail",
+    "OperationDetailField",
     "OperationsPage",
     "OperationsAPI",
     "ParseError",
+    "PfmAmounts",
+    "PfmPeriod",
     "PinAuthError",
     "PinCaptchaRequired",
     "PinOtpRequired",

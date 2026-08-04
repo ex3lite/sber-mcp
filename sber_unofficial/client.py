@@ -13,8 +13,6 @@ from urllib.parse import urlencode
 
 from ._http import (
     MUTATION_PATHS,
-    OPERATIONS_PATH,
-    PRODUCTS_PATH,
     READ_PATHS,
     WARMUP_DEBOUNCE_SECONDS,
     WARMUP_PATH,
@@ -34,6 +32,7 @@ from .entities import BankPortfolio
 from .pin import AsyncPinAuth
 from .resources import (
     AccountsAPI,
+    AnalyticsAPI,
     CardsAPI,
     OperationsAPI,
     ProductsAPI,
@@ -81,6 +80,7 @@ class AsyncSberClient:
         self.accounts = AccountsAPI(self)
         self.cards = CardsAPI(self)
         self.transfers = TransfersAPI(self)
+        self.analytics = AnalyticsAPI(self)
         self.session = SessionAPI(self)
 
     @classmethod
@@ -237,7 +237,7 @@ class AsyncSberClient:
         )
 
     async def _post(self, path: str, payload: Mapping[str, Any]) -> Mapping[str, Any]:
-        if path not in (PRODUCTS_PATH, OPERATIONS_PATH):
+        if path not in READ_PATHS:
             raise ValueError(f"endpoint не входит в read-only allowlist: {path}")
         if self._pin_provider is None:
             return await self._post_once(path, payload)

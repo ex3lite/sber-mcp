@@ -26,12 +26,19 @@ from .errors import InsecureSessionFile, MissingSession
 
 PRODUCTS_PATH = "/main-screen/rest/v2/m1/web/section/meta"
 OPERATIONS_PATH = "/uoh-bh/v1/operations/list"
+OPERATION_DETAILS_PATH = "/uoh-bh/v1/operation/details"
+CARD_INFO_PATH = "/ufs-carddetail/rest/card/v1/cardInfo"
+PFM_AMOUNTS_PATH = "/pfpv_alf_mb/v1.00/alf/amounts"
 WARMUP_PATH = "/api/warmUpSession"
 CHANGE_PRODUCT_NAME_PATH = "/ufs-productdetail/rest/v1/changeProductName"
 ME2ME_WORKFLOW_PATH = "/me2me/v1/workflow"
 CONFIRMATION_WORKFLOW_PATH = "/bh-confirmation/v3/workflow2"
+
 WARMUP_DEBOUNCE_SECONDS = 60
-READ_PATHS = frozenset({PRODUCTS_PATH, OPERATIONS_PATH})
+# The read-only allowlist enforced by AsyncSberClient._post.
+READ_PATHS = frozenset({
+    PRODUCTS_PATH, OPERATIONS_PATH, OPERATION_DETAILS_PATH, CARD_INFO_PATH, PFM_AMOUNTS_PATH,
+})
 MUTATION_PATHS = frozenset({
     CHANGE_PRODUCT_NAME_PATH,
     ME2ME_WORKFLOW_PATH,
@@ -634,6 +641,11 @@ def _request_moment(value: date | datetime, *, end: bool = False) -> datetime:
 
 def _request_datetime(value: date | datetime, *, end: bool = False) -> str:
     return _request_moment(value, end=end).strftime("%d.%m.%YT%H:%M:%S")
+
+
+def _iso_moscow(value: date | datetime, *, end: bool = False) -> str:
+    """ISO-8601 with the Moscow offset, e.g. 2026-08-01T00:00:00+03:00 (PFM API format)."""
+    return _request_moment(value, end=end).strftime("%Y-%m-%dT%H:%M:%S") + "+03:00"
 
 
 def _default_from() -> datetime:
