@@ -2,8 +2,10 @@
 name = "sber-unofficial-sdk"
 # Single source of truth: sber_unofficial.__version__ (read statically at build).
 dynamic = ["version"]
+# README.md is the GitHub landing page (rich, relative image paths, SVG). PyPI
+# can't render those, so the distribution's long description uses a clean copy.
 description = "Unofficial async SDK for observed SberBank Online web endpoints"
-readme = "README.md"
+readme = "README.pypi.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
