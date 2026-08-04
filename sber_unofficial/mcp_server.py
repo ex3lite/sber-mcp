@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Any, Awaitable, Callable
 
 from .client import AsyncSberClient
+from .deviceprint import generate_antifraud_deviceprint, generate_deviceprint
 from .errors import (
     ApiError,
     ApiRejected,
@@ -1698,36 +1699,10 @@ def _server_tty_notice() -> None:
 # ── simple CLI: one command to log in; the server then logs in on its own ─────
 
 
-def _generate_deviceprint() -> str:
-    """A synthetic ``window.bfd.getData()``-shaped fingerprint: a key=value&... device
-    string. Stored once (stable across logins). Sber's antifraud MAY reject it — then a
-    real one is captured into the same file (see docs/mcp)."""
-    import uuid
-    fields = {
-        "version": "5.3.0",
-        "os": "Windows",
-        "osVersion": "10.0",
-        "browser": "Chrome",
-        "browserVersion": "146.0.0.0",
-        "platform": "Win32",
-        "screen": "1920x1080",
-        "colorDepth": "24",
-        "timezone": "-180",
-        "language": "ru-RU",
-        "cpuCores": "8",
-        "canvas": secrets.token_hex(16),
-        "webgl": secrets.token_hex(16),
-        "fonts": secrets.token_hex(8),
-        "audio": secrets.token_hex(8),
-        "uuid": str(uuid.uuid4()),
-    }
-    return "&".join(f"{key}={value}" for key, value in fields.items())
-
-
-def _generate_antifraud() -> str:
-    """A synthetic ``window.bfd.getEncodedData()``-shaped value: the percent-encoded form."""
-    from urllib.parse import quote
-    return quote(_generate_deviceprint(), safe="")
+# Fingerprint generation lives in the core SDK (sber_unofficial.deviceprint) so the
+# SDK can authenticate with no browser and no CLI; the server just reuses it.
+_generate_deviceprint = generate_deviceprint
+_generate_antifraud = generate_antifraud_deviceprint
 
 
 def _ensure_fingerprint(home: Path, name: str, generator: Callable[[], str]) -> str:

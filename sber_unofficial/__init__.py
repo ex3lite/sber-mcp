@@ -1,6 +1,7 @@
 """Unofficial async SDK for observed SberBank Online web endpoints."""
 
 from .client import AsyncSberClient
+from .deviceprint import generate_antifraud_deviceprint, generate_deviceprint
 from .entities import BankAccount, BankCard, BankPortfolio
 from .errors import (
     ApiError,
@@ -63,6 +64,8 @@ __all__ = [
     "CardsAPI",
     "CookieRecord",
     "CurlAsyncTransport",
+    "generate_antifraud_deviceprint",
+    "generate_deviceprint",
     "InsecureSessionFile",
     "MissingSession",
     "Money",

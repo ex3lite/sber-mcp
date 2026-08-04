@@ -30,8 +30,9 @@ This gives the `sber_unofficial` module and two console scripts: `sber-unofficia
 
 ## Quickstart
 
-Create a profile once (`sber-unofficial enroll` below, or `sber-unofficial-mcp
-login`). Then read directly in code:
+Create a profile once — fully in code, no CLI ([First login](#first-login-cold-browser)
+below; `sber-unofficial enroll` / `sber-unofficial-mcp login` are optional shortcuts).
+Then read directly in code:
 
 ```python
 import asyncio
@@ -72,12 +73,15 @@ an argument on the next call. Pick the entry point by what you already have:
 ```python
 import asyncio
 from pathlib import Path
-from sber_unofficial import AsyncPrimaryAuth, PinOtpRequired, PinCaptchaRequired
+from sber_unofficial import (AsyncPrimaryAuth, PinOtpRequired, PinCaptchaRequired,
+                             generate_deviceprint, generate_antifraud_deviceprint)
 
 async def main():
-    # deviceprint / antifraud_deviceprint are the opaque values a real browser
-    # produces (window.bfd.getData() / getEncodedData()); supply captured strings.
-    auth = AsyncPrimaryAuth.new(deviceprint="<deviceprint>", antifraud_deviceprint="<bfd>")
+    # No browser needed — the SDK mints the window.bfd-shaped fingerprints itself.
+    # (If antifraud rejects them, capture real values from the console and pass those.)
+    dp = generate_deviceprint()
+    auth = AsyncPrimaryAuth.new(deviceprint=dp,
+                                antifraud_deviceprint=generate_antifraud_deviceprint(dp))
     async with auth:
         try:
             bundle = await auth.login("my-login", "my-password", store_login=True)

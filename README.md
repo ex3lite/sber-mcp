@@ -142,40 +142,45 @@ git clone https://github.com/ex3lite/sber-mcp && cd sber-mcp
 pip install .            # чистый SDK (без mcp/rich/questionary)
 ```
 
-**В коде** — вход один раз создаёт профиль, дальше работаете напрямую:
+**Пайплайн целиком в коде — без CLI и без браузера.** Deviceprint генерируется
+самим SDK. Шаг 1 — первый вход, один раз (полный пример: [examples/first_login.py](examples/first_login.py)):
 
 ```python
-import asyncio
-from pathlib import Path
+from sber_unofficial import (AsyncPrimaryAuth, PinOtpRequired,
+                             generate_deviceprint, generate_antifraud_deviceprint)
+
+dp = generate_deviceprint()                                    # без браузера
+auth = AsyncPrimaryAuth.new(deviceprint=dp,
+                            antifraud_deviceprint=generate_antifraud_deviceprint(dp))
+async with auth:
+    try:
+        bundle = await auth.login(login, password, store_login=True)
+    except PinOtpRequired:                                     # Сбер прислал SMS
+        bundle = await auth.confirm_otp(sms_code)
+    if bundle is None:                                         # нужен новый PIN
+        bundle = await auth.create_pin("12345")
+    bundle.save("profile.json")                                # атомарно, mode 0600
+```
+
+Шаг 2 — дальше просто читаете по PIN (пример: [examples/quickstart.py](examples/quickstart.py)):
+
+```python
 from sber_unofficial import AsyncSberClient
 
-async def main():
-    # Профиль создаётся командой `sber-unofficial enroll` или `sber-unofficial-mcp login`.
-    # from_pin_profile поднимает сессию и обновляет её по PIN, только если она истекла.
-    async with await AsyncSberClient.from_pin_profile(
-        Path("~/sber/profile.json").expanduser(), pin="12345",
-    ) as sber:
-        portfolio = await sber.portfolio()
-        for card in portfolio.cards:
-            print(card.name, card.last4, card.balance)          # Money(amount, currency)
-        for op in await sber.operations.list(limit=20):
-            print(op.date, op.amount, op.description)
-
-asyncio.run(main())
+async with await AsyncSberClient.from_pin_profile("profile.json", pin="12345") as sber:
+    portfolio = await sber.portfolio()                         # карты + счета одним запросом
+    for card in portfolio.cards:
+        print(card.name, card.last4, card.balance)             # Money(amount, currency)
+    for op in await sber.operations.list(limit=20):
+        print(op.date, op.amount, op.description)
 ```
 
-**Из терминала** — у SDK свой CLI (`sber-unofficial`), без агента:
+**Опционально** — если удобнее терминал, у SDK есть свой CLI без агента:
+`sber-unofficial enroll` → `sber-unofficial balances/operations` (см. [docs/SDK.ru.md](docs/SDK.ru.md)).
 
-```bash
-sber-unofficial enroll --output ~/sber/profile.json --deviceprint-file ~/sber/deviceprint.txt
-sber-unofficial balances   ~/sber/profile.json --output ~/sber/balances.json
-sber-unofficial operations ~/sber/profile.json --output ~/sber/ops.json
-```
-
-Полный справочник (все конструкторы, авторизация, сущности, ошибки, переводы,
-CLI) — [docs/SDK.ru.md](docs/SDK.ru.md) · [SDK (EN)](docs/SDK.en.md);
-пример скрипта — [examples/quickstart.py](examples/quickstart.py); детали
-авторизации и доказательства — [AUTHENTICATION.md](AUTHENTICATION.md).
+Полный справочник (конструкторы, авторизация, сущности, ошибки, переводы, CLI) —
+[docs/SDK.ru.md](docs/SDK.ru.md) · [SDK (EN)](docs/SDK.en.md); детали авторизации
+и доказательства — [AUTHENTICATION.md](AUTHENTICATION.md).
 
 ## Безопасность и вклад
 

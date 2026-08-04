@@ -65,8 +65,29 @@ pip install .            # чистый SDK; или `uv sync` для dev-окр�
 
 ## Быстрый старт
 
-Профиль создаётся один раз (`sber-unofficial enroll` ниже, либо
-`sber-unofficial-mcp login`). Дальше — чтение прямо в коде:
+Весь пайплайн — **в коде, без CLI и без браузера**: `deviceprint` генерирует сам
+SDK (`generate_deviceprint()`). Первый вход (один раз) — полный пример в
+[examples/first_login.py](../examples/first_login.py):
+
+```python
+from sber_unofficial import (AsyncPrimaryAuth, PinOtpRequired,
+                             generate_deviceprint, generate_antifraud_deviceprint)
+
+dp = generate_deviceprint()
+auth = AsyncPrimaryAuth.new(deviceprint=dp,
+                            antifraud_deviceprint=generate_antifraud_deviceprint(dp))
+async with auth:
+    try:
+        bundle = await auth.login(login, password, store_login=True)
+    except PinOtpRequired:
+        bundle = await auth.confirm_otp(sms_code)
+    if bundle is None:                    # сервер просит новый PIN
+        bundle = await auth.create_pin("12345")
+    bundle.save("profile.json")
+```
+
+Дальше — чтение по сохранённому профилю (`sber-unofficial enroll` /
+`sber-unofficial-mcp login` — опциональные альтернативы первого шага):
 
 ```python
 import asyncio

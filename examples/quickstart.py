@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
 """Standalone SDK quickstart — read products and operations, no MCP, no agent.
 
-Prerequisites: a saved profile. Create one either with the SDK's own CLI
-
-    sber-unofficial enroll --output ~/sber/profile.json --deviceprint-file ~/sber/deviceprint.txt
-
-or, if you installed the ``[mcp]`` extra, with the interactive login
-
-    sber-unofficial-mcp login          # auto-generates the deviceprint for you
+Prerequisites: a saved profile. Create one fully in code (no CLI) with
+examples/first_login.py. (Optional shortcuts also exist: `sber-unofficial enroll`
+or, with the [mcp] extra, `sber-unofficial-mcp login`.)
 
 Then run:  python examples/quickstart.py ~/sber/profile.json
 """
