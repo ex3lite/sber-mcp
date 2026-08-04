@@ -4,7 +4,8 @@ name: Release
 # (bump both __version__ to match first — they move in lockstep). Or run manually
 # from the Actions tab with a tag input. Builds BOTH distributions — sber-unofficial-sdk
 # (core) and sber-unofficial-mcp (server) — attaches them to a GitHub Release, and
-# publishes both to PyPI via OIDC Trusted Publishing (no token).
+# publishes each to PyPI via OIDC Trusted Publishing (no token). Each package uses
+# its own GitHub Environment so the two PyPI trusted publishers differ.
 on:
   push:
     tags: ["v*"]
@@ -14,13 +15,13 @@ on:
         description: "Version tag to release, e.g. v0.6.0"
         required: true
 
-permissions:
-  contents: write   # create the GitHub Release
-  id-token: write   # OIDC for PyPI Trusted Publishing (no secret to store)
-
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # create the GitHub Release
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -47,7 +48,17 @@ jobs:
       - name: Test
         run: uv run pytest -q
       - name: Build both distributions
-        run: uv build --all-packages --out-dir dist
+        run: |
+          uv build --package sber-unofficial-sdk --out-dir dist-sdk
+          uv build --package sber-unofficial-mcp --out-dir dist-mcp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-sdk
+          path: dist-sdk/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-mcp
+          path: dist-mcp/
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -64,10 +75,36 @@ jobs:
           EOF
           )"
           # Idempotent: create the release, or just (re)upload assets if it exists.
-          gh release create "${{ steps.tag.outputs.tag }}" dist/* \
+          gh release create "${{ steps.tag.outputs.tag }}" dist-sdk/* dist-mcp/* \
             --title "${{ steps.tag.outputs.tag }}" --notes "$notes" \
-            || gh release upload "${{ steps.tag.outputs.tag }}" dist/* --clobber
-      - name: Publish to PyPI (OIDC Trusted Publishing)
-        uses: pypa/gh-action-pypi-publish@release/v1
+            || gh release upload "${{ steps.tag.outputs.tag }}" dist-sdk/* dist-mcp/* --clobber
+
+  pypi-sdk:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi-sdk
+    permissions:
+      id-token: write   # OIDC Trusted Publishing (no token)
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-sdk
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
+
+  pypi-mcp:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi-mcp
+    permissions:
+      id-token: write   # OIDC Trusted Publishing (no token)
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-mcp
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           skip-existing: true
