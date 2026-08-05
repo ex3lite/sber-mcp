@@ -9,6 +9,18 @@ readme = "README.pypi.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
+keywords = ["sberbank", "sber", "banking", "fintech", "async", "unofficial-api", "sdk"]
+# No "License :: OSI Approved :: MIT License": with the PEP 639 `license` field
+# above, setuptools>=77 rejects a license classifier as a duplicate declaration.
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial",
+    "Typing :: Typed",
+]
 # tzdata: zoneinfo("Europe/Moscow") is resolved at import; a system tzdb is used
 # first, but Windows and slim/distroless containers have none — without this the
 # package fails to import.
@@ -19,6 +31,14 @@ dependencies = ["certifi>=2025.1.31", "curl-cffi>=0.15.0,<0.16", "tzdata"]
 
 [project.scripts]
 sber-unofficial = "sber_unofficial.__main__:main"
+
+# Without these the PyPI page is a dead end — no way back to the repo or docs.
+[project.urls]
+Homepage = "https://github.com/ex3lite/sber-mcp"
+Documentation = "https://github.com/ex3lite/sber-mcp/blob/main/docs/SDK.en.md"
+Source = "https://github.com/ex3lite/sber-mcp"
+Issues = "https://github.com/ex3lite/sber-mcp/issues"
+Changelog = "https://github.com/ex3lite/sber-mcp/releases"
 
 [build-system]
 requires = ["setuptools>=77"]

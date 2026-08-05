@@ -132,6 +132,23 @@ Then run `sber-unofficial-mcp login` again. `getData()` is **not**
 | `SBER_DEVICEPRINT_FILE` | — | `0600` file with `window.bfd.getData()` |
 | `SBER_ANTIFRAUD_DEVICEPRINT_FILE` | — | `0600` file with `window.bfd.getEncodedData()` |
 | `SBER_UFS_SESSION`, `SBER_UFS_TOKEN` | — | for `mode=credentials` |
+| `SBER_MCP_ALLOW_WRITES` | off | same as `--allow-writes` (below) |
+| `SBER_MCP_DEMO` | off | same as `--demo` (below) |
+
+### Operating modes
+
+By default the server is **read-only**: the five tools that change the account
+(`sber_card_rename`, `sber_transfer_start/prepare/confirm`, `sber_transfer_resolve_uncertain`)
+are not registered at startup. They are absent from the schema the agent sees, so the
+protection does not depend on the model obeying an instruction.
+
+| Flag | Effect |
+|---|---|
+| `--allow-writes` | registers the five write tools. The two-phase transfer confirmation still applies: `prepare` → explicit human yes → `confirm` |
+| `--demo` | synthetic portfolio, **not one network request**. The session is already authenticated, so the auth tools are not registered either. Demo overrides `--allow-writes`: there is nothing to write to |
+
+`sber_products` and `sber_setup_status` report the current policy as `writes_allowed`,
+so the agent can tell "this profile cannot mutate" from "this server forbids it".
 
 ### `credentials.json` (mode `0600`)
 

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ex3lite/sber-mcp",
+  "description": "Unofficial SberBank Online: read accounts and operations, transfer with human approval.",
+  "websiteUrl": "https://github.com/ex3lite/sber-mcp",
+  "repository": {
+    "url": "https://github.com/ex3lite/sber-mcp",
+    "source": "github"
+  },
+  "version": "0.6.4",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "sber-unofficial-mcp",
+      "version": "0.6.4",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

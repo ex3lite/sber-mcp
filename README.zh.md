@@ -26,6 +26,16 @@
 > 条款并导致账户封禁；它涉及真实资金与真实凭据。不提供任何担保，也不承担任何责任 ——
 > 见 [DISCLAIMER.md](DISCLAIMER.md) · [LICENSE](LICENSE)。
 
+## 无需银行账户即可试用
+
+```bash
+claude mcp add sber-demo -- uvx sber-unofficial-mcp --demo
+```
+
+问智能体“我的卡里有多少钱”，它会基于一份合成的资产组合作答。演示模式**不会联系任何
+银行**：没有登录名，没有密码，没有任何一次网络请求。在决定是否托付真实数据之前，先看
+看它是怎么工作的。
+
 ## 一条命令完成登录
 
 <p align="center"><img src="docs/img/zh/hero-login.svg" alt="sber-unofficial-mcp login —— 交互式登录，配置档以 0600 权限保存" width="900"></p>
@@ -51,6 +61,9 @@ WebDriver 与 HAR。
 - **机密绝不会流经智能体。** 没有任何工具接收或返回登录名、密码、PIN、OTP、
   deviceprint、cookie 或令牌。一次性机密由人写入 `0600` 文件，服务器读取它并在发起
   网络请求之前删除。详见 [MCP 文档 §1](docs/mcp/README.zh.md)。
+- **默认只读。** 会更改账户的工具在启动时根本不会注册 —— 它们不在智能体的
+  schema 中，因此既不会被误调用，也无法被诱导调用。转账与卡片改名需通过显式的
+  `--allow-writes` 开启。
 - **智能体不管理会话。** 登录一次 —— 此后 `sber_products()` 等调用都不带
   `session_id`；活动会话由服务器持有。
 - **转账由人掌控。** `prepare` 负责定价，`confirm` 只在得到明确的“是”之后才执行；
@@ -114,6 +127,9 @@ command = "sber-unofficial-mcp"
 }
 ```
 </details>
+
+这样启动的服务器是**只读**的。要允许转账和卡片改名，请加上标志：
+`claude mcp add sber -- sber-unofficial-mcp --allow-writes`。
 
 > `sber_transfer_confirm` 会转移真实资金。**请勿**将其加入自动允许（allow）列表。
 
@@ -187,22 +203,10 @@ async with await AsyncSberClient.from_pin_profile("profile.json", pin="12345") a
 - 欢迎提交 PR 与 issue —— 见 [CONTRIBUTING.md](CONTRIBUTING.md)。最重要的规则：
   **绝不提交真实凭据、cookie、deviceprint、会话、HAR 与余额。**
 
-## 星标历史
-
-<p align="center"><img src="docs/img/zh/star-history.svg" alt="仓库星标历史" width="900"></p>
-
-<p align="center"><sub>由 docs/data/stars.json 生成 — CI 每天追加一个数据点。</sub></p>
-
-## 贡献者
-
-<p align="center"><img src="docs/img/zh/contributors.svg" alt="按提交数排序的贡献者" width="900"></p>
-
-<p align="center"><sub>按提交数排序 — 来自 docs/data/contributors.json，由 CI 更新。</sub></p>
-
 ## 许可证
 
 [MIT](LICENSE)。完整免责声明见 [DISCLAIMER.md](DISCLAIMER.md)。
 本项目为非官方项目，与俄罗斯联邦储蓄银行（ПАО Сбербанк）无关；
 使用产生的一切责任由使用者自负。
 
-<p align="center"><sub>图形与 README 由脚本生成：<code>python tools/render_brand.py</code> → <code>docs/img/</code> · 版本 0.6.3</sub></p>
+<p align="center"><sub>图形与 README 由脚本生成：<code>python tools/render_brand.py</code> → <code>docs/img/</code> · 版本 0.6.4</sub></p>

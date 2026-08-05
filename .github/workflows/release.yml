@@ -35,13 +35,17 @@ jobs:
           fi
       - name: Install
         run: uv sync --all-packages
-      - name: Tag must match both package versions
+      - name: Tag must match both package versions and server.json
         run: |
           sdk="v$(uv run python -c 'import sber_unofficial as s; print(s.__version__)')"
           mcp="v$(uv run python -c 'import sber_unofficial_mcp as s; print(s.__version__)')"
-          for v in "$sdk" "$mcp"; do
+          # server.json is what the MCP registry serves; a stale version there
+          # points installers at a release that does not exist yet.
+          srv="v$(python3 -c 'import json;d=json.load(open("server.json"));print(d["version"])')"
+          pkg="v$(python3 -c 'import json;d=json.load(open("server.json"));print(d["packages"][0]["version"])')"
+          for v in "$sdk" "$mcp" "$srv" "$pkg"; do
             if [ "$v" != "${{ steps.tag.outputs.tag }}" ]; then
-              echo "::error::Tag ${{ steps.tag.outputs.tag }} != versions (sdk=$sdk mcp=$mcp). Bump __version__ in both packages."
+              echo "::error::Tag ${{ steps.tag.outputs.tag }} != versions (sdk=$sdk mcp=$mcp server.json=$srv/$pkg). Bump __version__ in both packages and server.json."
               exit 1
             fi
           done
@@ -108,3 +112,23 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           skip-existing: true
+
+  # The MCP registry is what mcp.so, Glama, Smithery and PulseMCP read from, so
+  # this is the step that makes a release visible anywhere but GitHub and PyPI.
+  # It runs after pypi-mcp: the registry verifies ownership by fetching the
+  # published distribution and finding the `mcp-name:` line in its description.
+  mcp-registry:
+    needs: pypi-mcp
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write   # GitHub OIDC — proves the io.github.ex3lite/* namespace
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install mcp-publisher
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/').tar.gz" \
+            | tar xz mcp-publisher
+      - name: Publish to the MCP registry
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

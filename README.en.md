@@ -27,6 +27,16 @@
 > credentials. No warranty, no liability —
 > [DISCLAIMER.md](DISCLAIMER.md) · [LICENSE](LICENSE).
 
+## Try it without a bank account
+
+```bash
+claude mcp add sber-demo -- uvx sber-unofficial-mcp --demo
+```
+
+Ask the agent what is on your cards and it answers from a synthetic portfolio. Demo
+mode **contacts no bank at all**: no login, no password, not a single network request.
+See how it works before deciding whether to trust it with anything real.
+
 ## One-command login
 
 <p align="center"><img src="docs/img/en/hero-login.svg" alt="sber-unofficial-mcp login — interactive login, the profile is saved with mode 0600" width="900"></p>
@@ -55,6 +65,10 @@ requests, with no Chrome, WebDriver, or HAR.
   password, PIN, OTP, deviceprint, cookie, or token. Transient secrets are written
   by the human into a `0600` file; the server reads it and unlinks it before the
   network call. In detail — [MCP doc §1](docs/mcp/README.en.md).
+- **Read-only by default.** The tools that change the account are not registered at
+  startup at all — they are absent from the agent's schema, so it can neither call
+  them by mistake nor be talked into calling them. Transfers and card rename are
+  enabled by an explicit `--allow-writes`.
 - **The agent does not manage sessions.** Log in once — after that `sber_products()`
   and the rest take no `session_id`; the server holds the active session.
 - **Transfers stay under human control.** `prepare` prices the transfer, `confirm`
@@ -121,6 +135,9 @@ command = "sber-unofficial-mcp"
 }
 ```
 </details>
+
+That gives you a **read-only** server. To allow transfers and card rename, add the
+flag: `claude mcp add sber -- sber-unofficial-mcp --allow-writes`.
 
 > `sber_transfer_confirm` moves real money. **Do not** put it in any auto-allow list.
 
@@ -194,22 +211,10 @@ and the evidence behind them — [AUTHENTICATION.md](AUTHENTICATION.md).
 - PRs and issues are welcome — [CONTRIBUTING.md](CONTRIBUTING.md). The one rule:
   **never commit real credentials, cookies, deviceprints, sessions, HAR files, or balances.**
 
-## Star history
-
-<p align="center"><img src="docs/img/en/star-history.svg" alt="Star history of the repository" width="900"></p>
-
-<p align="center"><sub>Built from docs/data/stars.json — CI appends one point a day.</sub></p>
-
-## Contributors
-
-<p align="center"><img src="docs/img/en/contributors.svg" alt="Contributors by commits" width="900"></p>
-
-<p align="center"><sub>By commits — from docs/data/contributors.json, refreshed in CI.</sub></p>
-
 ## License
 
 [MIT](LICENSE). The full disclaimer — [DISCLAIMER.md](DISCLAIMER.md).
 An unofficial project, not affiliated with SberBank; all responsibility for
 its use rests with the user.
 
-<p align="center"><sub>The graphics and the READMEs are generated: <code>python tools/render_brand.py</code> → <code>docs/img/</code> · version 0.6.3</sub></p>
+<p align="center"><sub>The graphics and the READMEs are generated: <code>python tools/render_brand.py</code> → <code>docs/img/</code> · version 0.6.4</sub></p>

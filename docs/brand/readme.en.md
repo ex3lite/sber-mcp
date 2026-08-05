@@ -26,6 +26,16 @@
 > credentials. No warranty, no liability —
 > [DISCLAIMER.md](DISCLAIMER.md) · [LICENSE](LICENSE).
 
+## Try it without a bank account
+
+```bash
+claude mcp add sber-demo -- uvx sber-unofficial-mcp --demo
+```
+
+Ask the agent what is on your cards and it answers from a synthetic portfolio. Demo
+mode **contacts no bank at all**: no login, no password, not a single network request.
+See how it works before deciding whether to trust it with anything real.
+
 ## One-command login
 
 <p align="center"><img src="{{IMG}}/hero-login.svg" alt="sber-unofficial-mcp login — interactive login, the profile is saved with mode 0600" width="900"></p>
@@ -54,6 +64,10 @@ requests, with no Chrome, WebDriver, or HAR.
   password, PIN, OTP, deviceprint, cookie, or token. Transient secrets are written
   by the human into a `0600` file; the server reads it and unlinks it before the
   network call. In detail — [MCP doc §1](docs/mcp/README.en.md).
+- **Read-only by default.** The tools that change the account are not registered at
+  startup at all — they are absent from the agent's schema, so it can neither call
+  them by mistake nor be talked into calling them. Transfers and card rename are
+  enabled by an explicit `--allow-writes`.
 - **The agent does not manage sessions.** Log in once — after that `sber_products()`
   and the rest take no `session_id`; the server holds the active session.
 - **Transfers stay under human control.** `prepare` prices the transfer, `confirm`
@@ -120,6 +134,9 @@ command = "sber-unofficial-mcp"
 }
 ```
 </details>
+
+That gives you a **read-only** server. To allow transfers and card rename, add the
+flag: `claude mcp add sber -- sber-unofficial-mcp --allow-writes`.
 
 > `sber_transfer_confirm` moves real money. **Do not** put it in any auto-allow list.
 

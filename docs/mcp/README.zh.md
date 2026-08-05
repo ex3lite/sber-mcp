@@ -117,6 +117,22 @@ printf '%s' "<粘贴>" > "$SBER_MCP_HOME/antifraud-deviceprint.txt" && chmod 600
 | `SBER_DEVICEPRINT_FILE` | — | 含 `window.bfd.getData()` 的 `0600` 文件 |
 | `SBER_ANTIFRAUD_DEVICEPRINT_FILE` | — | 含 `window.bfd.getEncodedData()` 的 `0600` 文件 |
 | `SBER_UFS_SESSION`、`SBER_UFS_TOKEN` | — | 用于 `mode=credentials` |
+| `SBER_MCP_ALLOW_WRITES` | 关闭 | 等同于 `--allow-writes`（见下） |
+| `SBER_MCP_DEMO` | 关闭 | 等同于 `--demo`（见下） |
+
+### 运行模式
+
+服务器默认**只读**：五个会更改账户的工具（`sber_card_rename`、
+`sber_transfer_start/prepare/confirm`、`sber_transfer_resolve_uncertain`）在启动时
+不会注册。它们不出现在智能体看到的 schema 中，因此这项保护不依赖于模型是否遵守指令。
+
+| 标志 | 作用 |
+|---|---|
+| `--allow-writes` | 注册那五个写入工具。转账的两阶段确认依然生效：`prepare` → 人明确说“是” → `confirm` |
+| `--demo` | 合成的资产组合，**没有任何一次网络请求**。会话已处于已认证状态，因此认证类工具也不会注册。演示模式优先于 `--allow-writes`：没有任何可写入的对象 |
+
+`sber_products` 与 `sber_setup_status` 会在 `writes_allowed` 字段中报告当前策略，
+使智能体能够区分“该配置档无法执行写操作”与“该服务器禁止写操作”。
 
 ### `credentials.json`（模式 `0600`）
 

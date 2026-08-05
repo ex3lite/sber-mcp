@@ -132,6 +132,24 @@ printf '%s' "<вставьте>" > "$SBER_MCP_HOME/antifraud-deviceprint.txt" &&
 | `SBER_DEVICEPRINT_FILE` | — | файл `0600` с `window.bfd.getData()` |
 | `SBER_ANTIFRAUD_DEVICEPRINT_FILE` | — | файл `0600` с `window.bfd.getEncodedData()` |
 | `SBER_UFS_SESSION`, `SBER_UFS_TOKEN` | — | для `mode=credentials` |
+| `SBER_MCP_ALLOW_WRITES` | выкл. | то же, что `--allow-writes` (см. ниже) |
+| `SBER_MCP_DEMO` | выкл. | то же, что `--demo` (см. ниже) |
+
+### Режимы запуска
+
+По умолчанию сервер работает **только на чтение**: пять инструментов, меняющих счёт
+(`sber_card_rename`, `sber_transfer_start/prepare/confirm`, `sber_transfer_resolve_uncertain`),
+не регистрируются при старте. Их нет в схеме, которую видит агент, поэтому защита не
+зависит от того, послушается ли модель инструкции.
+
+| Флаг | Что делает |
+|---|---|
+| `--allow-writes` | регистрирует пять пишущих инструментов. Двухфазное подтверждение перевода при этом сохраняется: `prepare` → явное «да» человека → `confirm` |
+| `--demo` | синтетический портфель, **ни одного сетевого запроса**. Сессия уже аутентифицирована, поэтому инструменты авторизации тоже не регистрируются. Демо сильнее `--allow-writes`: писать в вымышленный счёт нечего |
+
+`sber_products` и `sber_setup_status` возвращают текущую политику в поле
+`writes_allowed`, поэтому агент может отличить «профиль не умеет мутации» от
+«этот сервер их запрещает».
 
 ### `credentials.json` (режим `0600`)
 
