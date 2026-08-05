@@ -194,6 +194,12 @@ and the evidence behind them — [AUTHENTICATION.md](AUTHENTICATION.md).
 - PRs and issues are welcome — [CONTRIBUTING.md](CONTRIBUTING.md). The one rule:
   **never commit real credentials, cookies, deviceprints, sessions, HAR files, or balances.**
 
+## Star history
+
+<p align="center"><img src="docs/img/en/star-history.svg" alt="Star history of the repository" width="900"></p>
+
+<p align="center"><sub>Built from docs/data/stars.json — CI appends one point a day.</sub></p>
+
 ## Contributors
 
 <p align="center"><img src="docs/img/en/contributors.svg" alt="Contributors by commits" width="900"></p>

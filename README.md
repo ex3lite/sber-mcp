@@ -191,6 +191,12 @@ async with await AsyncSberClient.from_pin_profile("profile.json", pin="12345") a
 - PR и issue приветствуются — [CONTRIBUTING.md](CONTRIBUTING.md). Главное правило:
   **никогда не коммитить реальные креды, куки, deviceprint, сессии, HAR и балансы.**
 
+## История звёзд
+
+<p align="center"><img src="docs/img/ru/star-history.svg" alt="История звёзд репозитория" width="900"></p>
+
+<p align="center"><sub>Строится из docs/data/stars.json — CI дописывает точку раз в сутки.</sub></p>
+
 ## Контрибьюторы
 
 <p align="center"><img src="docs/img/ru/contributors.svg" alt="Контрибьюторы по коммитам" width="900"></p>

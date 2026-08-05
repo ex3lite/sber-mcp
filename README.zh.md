@@ -187,6 +187,12 @@ async with await AsyncSberClient.from_pin_profile("profile.json", pin="12345") a
 - 欢迎提交 PR 与 issue —— 见 [CONTRIBUTING.md](CONTRIBUTING.md)。最重要的规则：
   **绝不提交真实凭据、cookie、deviceprint、会话、HAR 与余额。**
 
+## 星标历史
+
+<p align="center"><img src="docs/img/zh/star-history.svg" alt="仓库星标历史" width="900"></p>
+
+<p align="center"><sub>由 docs/data/stars.json 生成 — CI 每天追加一个数据点。</sub></p>
+
 ## 贡献者
 
 <p align="center"><img src="docs/img/zh/contributors.svg" alt="按提交数排序的贡献者" width="900"></p>
