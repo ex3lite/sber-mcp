@@ -273,8 +273,35 @@ def test_resolve_is_ambiguous_only_without_a_default_profile(tmp_path, monkeypat
 # ── no secret-named field in any tool schema (only when mcp is importable) ────
 
 
+def test_demo_serves_a_synthetic_portfolio_with_no_login_and_no_network(tmp_path, monkeypatch):
+    monkeypatch.setenv("SBER_MCP_DEMO", "1")
+    _registry(tmp_path, monkeypatch)                      # seeds the demo session
+
+    env = asyncio.run(srv.sber_products())                # no auth step, no session_id
+    assert env["status"] == "ok" and env["data"]["writes_allowed"] is False
+    cards = env["data"]["cards"]
+    assert [c["last4"] for c in cards] == ["4821", "1907"]
+    assert cards[0]["balance"]["amount"] == "84213.55"
+    assert env["data"]["accounts"][0]["card_ids"] == ["demo-card-1", "demo-card-2"]
+
+    ops = asyncio.run(srv.sber_operations(limit=3))["data"]["operations"]
+    assert len(ops) == 3 and ops[0]["merchant"] == "Пятёрочка"
+
+    status = asyncio.run(srv.sber_setup_status())["data"]
+    assert status["mode"] == "demo" and status["state_dir"] is None
+
+
+def _tool_names(monkeypatch, **env) -> set[str]:
+    for key in ("SBER_MCP_ALLOW_WRITES", "SBER_MCP_DEMO"):
+        monkeypatch.delenv(key, raising=False)
+    for key, value in env.items():
+        monkeypatch.setenv(key, value)
+    return {t.name for t in asyncio.run(srv._build_server().list_tools())}
+
+
 @pytest.mark.skipif(importlib.util.find_spec("mcp") is None, reason="mcp not installed")
-def test_no_secret_named_field_in_any_tool_schema():
+def test_no_secret_named_field_in_any_tool_schema(monkeypatch):
+    monkeypatch.setenv("SBER_MCP_ALLOW_WRITES", "1")
     server = srv._build_server()
     tools = asyncio.run(server.list_tools())
     banned = {"login", "password", "pin", "otp", "code", "deviceprint", "cookie",
@@ -283,3 +310,25 @@ def test_no_secret_named_field_in_any_tool_schema():
         props = set((t.input_schema or {}).get("properties", {}))
         assert not (props & banned), f"{t.name} exposes secret field {props & banned}"
     assert len(tools) == 14
+
+
+@pytest.mark.skipif(importlib.util.find_spec("mcp") is None, reason="mcp not installed")
+def test_writes_are_absent_from_the_schema_until_opted_in(monkeypatch):
+    """Read-only is the default, and it holds by non-registration, not by a check."""
+    default = _tool_names(monkeypatch)
+    assert not (default & srv._WRITE_TOOLS), "a write tool is exposed by default"
+    assert "sber_products" in default and "sber_operations" in default
+
+    opted_in = _tool_names(monkeypatch, SBER_MCP_ALLOW_WRITES="1")
+    assert srv._WRITE_TOOLS <= opted_in, "--allow-writes did not restore the write tools"
+    assert opted_in - default == set(srv._WRITE_TOOLS)
+
+
+@pytest.mark.skipif(importlib.util.find_spec("mcp") is None, reason="mcp not installed")
+def test_demo_exposes_reads_only_and_never_writes_even_if_asked(monkeypatch):
+    demo = _tool_names(monkeypatch, SBER_MCP_DEMO="1")
+    assert not (demo & srv._WRITE_TOOLS) and not (demo & srv._AUTH_TOOLS)
+
+    # Demo wins over the write opt-in: there is nothing real to write to.
+    both = _tool_names(monkeypatch, SBER_MCP_DEMO="1", SBER_MCP_ALLOW_WRITES="1")
+    assert not (both & srv._WRITE_TOOLS)

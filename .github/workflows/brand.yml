@@ -24,8 +24,8 @@ on:
       - "mcp/sber_unofficial_mcp/__init__.py"
       - "mcp/sber_unofficial_mcp/server.py"
       - ".github/workflows/brand.yml"
-  schedule:
-    - cron: "17 4 * * *"
+  # No `schedule:` while the star/contributor refresh below is disabled — a
+  # nightly run with nothing to refresh only produces empty commits.
   workflow_dispatch:
 
 permissions:
@@ -70,24 +70,31 @@ jobs:
       # Star history can only be built forward: one datapoint per day, appended.
       # Nothing is ever invented — with no data file the chart and its whole
       # README section simply do not render.
-      - name: Refresh docs/data
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p docs/data
-          today=$(date -u +%F)
-
-          gh api "repos/${GITHUB_REPOSITORY}/contributors?per_page=20&anon=0" \
-            --jq '[.[] | select(.type == "User")
-                       | {login: .login, contributions: .contributions}]' \
-            > docs/data/contributors.json
-
-          stars=$(gh api "repos/${GITHUB_REPOSITORY}" --jq '.stargazers_count')
-          [ -f docs/data/stars.json ] || echo '[]' > docs/data/stars.json
-          jq --arg d "$today" --argjson s "$stars" \
-            '[.[] | select(.date != $d)] + [{date: $d, stars: $s}] | sort_by(.date)' \
-            docs/data/stars.json > docs/data/stars.tmp && mv docs/data/stars.tmp docs/data/stars.json
+      #
+      # Disabled on purpose while the numbers are small: a chart of three stars
+      # and a contributor grid of one is worse than no chart at all. Re-enable
+      # this step (and restore the `schedule:` trigger above) once the project
+      # has enough history that the curve says something. The renderer needs no
+      # change — dropping docs/data/*.json is what removed the sections.
+      #
+      # - name: Refresh docs/data
+      #   if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+      #   env:
+      #     GH_TOKEN: ${{ github.token }}
+      #   run: |
+      #     mkdir -p docs/data
+      #     today=$(date -u +%F)
+      #
+      #     gh api "repos/${GITHUB_REPOSITORY}/contributors?per_page=20&anon=0" \
+      #       --jq '[.[] | select(.type == "User")
+      #                  | {login: .login, contributions: .contributions}]' \
+      #       > docs/data/contributors.json
+      #
+      #     stars=$(gh api "repos/${GITHUB_REPOSITORY}" --jq '.stargazers_count')
+      #     [ -f docs/data/stars.json ] || echo '[]' > docs/data/stars.json
+      #     jq --arg d "$today" --argjson s "$stars" \
+      #       '[.[] | select(.date != $d)] + [{date: $d, stars: $s}] | sort_by(.date)' \
+      #       docs/data/stars.json > docs/data/stars.tmp && mv docs/data/stars.tmp docs/data/stars.json
 
       - name: Render
         run: python tools/render_brand.py

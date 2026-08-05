@@ -26,7 +26,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import Any, Awaitable, Callable
+from typing import Any, Awaitable, Callable, cast
 
 from sber_unofficial.client import AsyncSberClient
 from sber_unofficial.deviceprint import generate_antifraud_deviceprint, generate_deviceprint
@@ -711,7 +711,20 @@ def _registry() -> Registry:
     global _REG
     if _REG is None:
         _REG = Registry(_home())
+        if _demo_mode():
+            _seed_demo(_REG)
     return _REG
+
+
+def _seed_demo(reg: Registry) -> None:
+    """Hand the demo an already-authenticated session.
+
+    Nothing to log in to, so the agent skips straight to reading — which is the
+    only way "install it and ask about your balance" is one step rather than six.
+    """
+    from .demo import DemoClient
+    st = reg._new_state("default", "demo", "authenticated")
+    st.client = cast(Any, DemoClient())
 
 
 # ── auth flow helpers ────────────────────────────────────────────────────────
@@ -762,8 +775,54 @@ def _redacted(bundle: SessionBundle) -> dict:
 
 
 def _capabilities(st: SessionState) -> dict:
+    """What this *session* can do — a property of the profile, not of the policy.
+
+    Deliberately not ANDed with `_allow_writes()`: the runtime guards below use
+    this to explain *why* a mutation is impossible, and "no antifraud deviceprint"
+    and "this server refuses writes" are different answers. The policy is reported
+    alongside as `writes_allowed`.
+    """
     mutations = bool(st.client and st.client.bundle.antifraud_deviceprint is not None)
     return {"read": st.state == "authenticated", "mutations": mutations}
+
+
+# ── operating mode ───────────────────────────────────────────────────────────
+#
+# Two switches, both off by default, both resolvable from either the command
+# line or the environment (an MCP client may control one but not the other).
+#
+#   --allow-writes   register the tools that change the account. Without it the
+#                    server is strictly read-only: the write tools are never
+#                    registered, so the agent cannot see them, cannot be talked
+#                    into calling them, and cannot call them by mistake.
+#   --demo           serve a synthetic portfolio and open no connection at all,
+#                    so the server can be tried without a bank account.
+
+_WRITE_TOOLS = frozenset({
+    "sber_card_rename", "sber_transfer_start", "sber_transfer_prepare",
+    "sber_transfer_confirm", "sber_transfer_resolve_uncertain",
+})
+# Meaningless in demo mode: the demo session is already authenticated, and these
+# are the only tools that would otherwise reach for the network.
+_AUTH_TOOLS = frozenset({"sber_auth_start", "sber_auth_continue", "sber_auth_resend_otp"})
+
+_ALLOW_WRITES_FLAG = False
+_DEMO_FLAG = False
+
+
+def _env_on(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() not in ("", "0", "false", "no", "off")
+
+
+def _demo_mode() -> bool:
+    return _DEMO_FLAG or _env_on("SBER_MCP_DEMO")
+
+
+def _allow_writes() -> bool:
+    """Writes are opt-in — and demo mode never writes, whatever else is set."""
+    if _demo_mode():
+        return False
+    return _ALLOW_WRITES_FLAG or _env_on("SBER_MCP_ALLOW_WRITES")
 
 
 # ── the 14 tools (plain async functions; wrapped for MCP in _build_server) ────
@@ -771,6 +830,15 @@ def _capabilities(st: SessionState) -> dict:
 
 async def sber_setup_status(profile: str | None = None) -> dict:
     reg = _registry()
+    if _demo_mode():
+        # Reporting the on-disk artifacts here would say "nothing configured" and
+        # send the agent off to authenticate — into a bank the demo never calls.
+        return ok({"mode": "demo", "state_dir": None, "profiles": [],
+                   "sessions": [{"session_id": s.session_id, "profile": s.profile,
+                                 "state": s.state, "capabilities": _capabilities(s)}
+                                for s in reg.by_id.values()],
+                   "note": "Demo mode: synthetic data, no bank contacted, "
+                           "no login needed. Read tools are ready to call."})
     names = [profile] if profile else _configured_profiles(reg)
     profiles = []
     for name in names or ["default"]:
@@ -797,7 +865,8 @@ async def sber_setup_status(profile: str | None = None) -> dict:
     sessions = [{"session_id": s.session_id, "profile": s.profile, "state": s.state,
                  "capabilities": _capabilities(s), "created_at": _iso(s.created_at),
                  "last_activity": _iso(s.last_activity)} for s in reg.by_id.values()]
-    return ok({"state_dir": str(reg.home), "profiles": profiles, "sessions": sessions})
+    return ok({"state_dir": str(reg.home), "writes_allowed": _allow_writes(),
+               "profiles": profiles, "sessions": sessions})
 
 
 def _file_state(path: Path) -> str:
@@ -1168,6 +1237,7 @@ async def sber_products(session_id: str | None = None, force_update: bool = Fals
     portfolio = await client.portfolio(force_update=bool(force_update))
     return ok({"fetched_at": _iso(_now()),
                "mutations_available": _capabilities(st)["mutations"],
+               "writes_allowed": _allow_writes(),
                "accounts": [_account_out(a) for a in portfolio.accounts],
                "cards": [_card_out(c) for c in portfolio.cards]},
               session_id=session_id, state="authenticated")
@@ -1422,6 +1492,20 @@ only the reads in `details.verify_with`. A transfer needs an explicit human "yes
 prepare and confirm. Financial data is the human's; do not repeat it outside this session.
 """
 
+# Appended when the corresponding mode is active, so the instructions never
+# describe tools that are not registered in this process.
+READ_ONLY_INSTRUCTIONS = """\
+This server is running READ-ONLY: nothing that changes the account is available. If the
+human asks for a transfer or a card rename, tell them the server must be restarted with
+--allow-writes; do not look for another way to do it.
+"""
+
+DEMO_INSTRUCTIONS = """\
+This server is running in DEMO mode. The portfolio and operations are synthetic sample
+data, no bank is contacted, and there is nothing to authenticate — just call the read
+tools. Say plainly that the figures are demo data whenever you report them.
+"""
+
 _TOOLS: list[Callable[..., Awaitable[dict]]] = [
     sber_setup_status, sber_auth_start, sber_auth_continue, sber_auth_resend_otp,
     sber_session_info, sber_session_close, sber_products, sber_operations,
@@ -1454,9 +1538,22 @@ def _build_server():
         from mcp.server import MCPServer as _Server  # mcp >= 2
     except ImportError:  # pragma: no cover
         from mcp.server.fastmcp import FastMCP as _Server  # mcp 1.x
-    server = _Server("sber-unofficial", instructions=AGENT_INSTRUCTIONS)
+    instructions = AGENT_INSTRUCTIONS
+    if _demo_mode():
+        instructions += DEMO_INSTRUCTIONS
+    elif not _allow_writes():
+        instructions += READ_ONLY_INSTRUCTIONS
+    server = _Server("sber-unofficial", instructions=instructions)
     _assert_no_show_locals()
     for fn in _TOOLS:
+        # Gate at registration, not inside the tool: an unregistered tool is not
+        # in the agent's schema at all, which is a stronger guarantee than any
+        # check the model could be argued out of. `_TOOLS` itself stays whole —
+        # tools/render_brand.py parses that list to build the README graphics.
+        if fn.__name__ in _WRITE_TOOLS and not _allow_writes():
+            continue
+        if fn.__name__ in _AUTH_TOOLS and _demo_mode():
+            continue
         server.tool(name=fn.__name__, description=(fn.__doc__ or fn.__name__).strip())(_guard(fn))
     return server
 
@@ -1888,6 +1985,7 @@ def _cli_status(argv: list[str]) -> None:
 
 
 def main() -> None:
+    global _ALLOW_WRITES_FLAG, _DEMO_FLAG
     argv = sys.argv[1:]
     if argv and argv[0] in ("login", "setup", "enroll"):
         _cli_login(argv[1:])
@@ -1897,6 +1995,12 @@ def main() -> None:
         return
     if argv and argv[0] in ("serve", "run"):
         argv = argv[1:]
+    if "--allow-writes" in argv:
+        _ALLOW_WRITES_FLAG = True
+        argv = [a for a in argv if a != "--allow-writes"]
+    if "--demo" in argv:
+        _DEMO_FLAG = True
+        argv = [a for a in argv if a != "--demo"]
     try:
         server = _build_server()
     except ImportError as error:

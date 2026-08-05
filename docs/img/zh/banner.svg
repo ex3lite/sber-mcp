@@ -21,11 +21,11 @@
 <text x="62" y="192" font-size="96" font-weight="800" letter-spacing="-2" fill="url(#g)">SBER-</text>
 <g class="tok a">
 <text x="356" y="192" font-size="96" font-weight="800" letter-spacing="-2" fill="#F4F6F5">MCP</text>
-<text x="596" y="192" font-size="96" font-weight="700" letter-spacing="-2" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace"><tspan fill="#4E5754">[</tspan><tspan fill="#8ccd28">0.6.3</tspan><tspan fill="#4E5754">]</tspan></text>
+<text x="596" y="192" font-size="96" font-weight="700" letter-spacing="-2" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace"><tspan fill="#4E5754">[</tspan><tspan fill="#8ccd28">0.6.4</tspan><tspan fill="#4E5754">]</tspan></text>
 </g>
 <g class="tok b" opacity="0">
 <text x="356" y="192" font-size="96" font-weight="800" letter-spacing="-2" fill="#F4F6F5">SDK</text>
-<text x="568" y="192" font-size="96" font-weight="700" letter-spacing="-2" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace"><tspan fill="#4E5754">[</tspan><tspan fill="#8ccd28">0.6.3</tspan><tspan fill="#4E5754">]</tspan></text>
+<text x="568" y="192" font-size="96" font-weight="700" letter-spacing="-2" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace"><tspan fill="#4E5754">[</tspan><tspan fill="#8ccd28">0.6.4</tspan><tspan fill="#4E5754">]</tspan></text>
 </g>
 <rect class="rule" x="64" y="216" width="1072" height="3" rx="1.5" fill="url(#g)"/>
 <g clip-path="url(#ruleClip)"><rect class="shine" x="0" y="214" width="150" height="7" fill="url(#sh)"/></g>

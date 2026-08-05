@@ -27,6 +27,16 @@
 > учётными данными. Никаких гарантий и никакой ответственности —
 > [DISCLAIMER.md](DISCLAIMER.md) · [LICENSE](LICENSE).
 
+## Попробовать без банковского аккаунта
+
+```bash
+claude mcp add sber-demo -- uvx sber-unofficial-mcp --demo
+```
+
+Спросите агента «сколько у меня на картах» — он ответит по синтетическому портфелю.
+Демо **не обращается ни к какому банку**: ни логина, ни пароля, ни единого сетевого
+запроса. Так можно посмотреть, как это работает, ничем не рискуя.
+
 ## Вход одной командой
 
 <p align="center"><img src="docs/img/ru/hero-login.svg" alt="sber-unofficial-mcp login — интерактивный вход, профиль сохраняется с правами 0600" width="900"></p>
@@ -55,6 +65,10 @@ HTTP-запросами, без Chrome, WebDriver и HAR.
   не возвращает логин, пароль, PIN, OTP, deviceprint, cookie или токен. Разовые
   секреты человек записывает в файл `0600`, сервер читает его и удаляет до сетевого
   вызова. Подробно — [док MCP §1](docs/mcp/README.ru.md).
+- **По умолчанию только чтение.** Инструменты, меняющие счёт, при старте вообще не
+  регистрируются — агент их не видит в своей схеме, а значит не может ни вызвать по
+  ошибке, ни быть уговорённым их вызвать. Перевод и переименование карты включаются
+  явным флагом `--allow-writes`.
 - **Агент не управляет сессиями.** Логин один раз — дальше `sber_products()` и
   прочее без `session_id`; активную сессию держит сервер.
 - **Переводы под контролем человека.** `prepare` рассчитывает, `confirm` исполняет
@@ -118,6 +132,9 @@ command = "sber-unofficial-mcp"
 }
 ```
 </details>
+
+Так сервер работает **только на чтение**. Чтобы разрешить перевод и переименование
+карты, добавьте флаг: `claude mcp add sber -- sber-unofficial-mcp --allow-writes`.
 
 > `sber_transfer_confirm` двигает реальные деньги. **Не** добавляйте её в авто-разрешения.
 
@@ -191,22 +208,10 @@ async with await AsyncSberClient.from_pin_profile("profile.json", pin="12345") a
 - PR и issue приветствуются — [CONTRIBUTING.md](CONTRIBUTING.md). Главное правило:
   **никогда не коммитить реальные креды, куки, deviceprint, сессии, HAR и балансы.**
 
-## История звёзд
-
-<p align="center"><img src="docs/img/ru/star-history.svg" alt="История звёзд репозитория" width="900"></p>
-
-<p align="center"><sub>Строится из docs/data/stars.json — CI дописывает точку раз в сутки.</sub></p>
-
-## Контрибьюторы
-
-<p align="center"><img src="docs/img/ru/contributors.svg" alt="Контрибьюторы по коммитам" width="900"></p>
-
-<p align="center"><sub>По коммитам — из docs/data/contributors.json, обновляется в CI.</sub></p>
-
 ## Лицензия
 
 [MIT](LICENSE). Полный отказ от ответственности — [DISCLAIMER.md](DISCLAIMER.md).
 Неофициальный проект, не связан с ПАО Сбербанк; вся ответственность за
 использование — на пользователе.
 
-<p align="center"><sub>Графика и README генерируются: <code>python tools/render_brand.py</code> → <code>docs/img/</code> · версия 0.6.3</sub></p>
+<p align="center"><sub>Графика и README генерируются: <code>python tools/render_brand.py</code> → <code>docs/img/</code> · версия 0.6.4</sub></p>
